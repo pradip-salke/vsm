@@ -6,6 +6,7 @@ import { directorMessage as message } from '@/content/about';
 import styles from '../about.module.css';
 import { withSeo } from '@/lib/seo';
 import { getAboutPageContent, cmsImage, cmsString } from '@/lib/cms-content';
+import { imageAlt } from '@/lib/alt';
 
 const metadata: Metadata = { title: "Director's Message", description: 'A message from Dr. Sandeep Sawant, Director of Valia School of Management.', alternates: { canonical: '/about-us/director-message/' } };
 
@@ -24,7 +25,7 @@ export default async function DirectorMessagePage() {
   return <AboutPageShell title="Director's Message" active="Director Message" viewportContent pageSlug="director-message">
     <AboutSection className={styles.directorMessageSection} title={cmsString(section?.title, 'Message From Director')}>
       <div className={styles.message}>
-        <Image src={image.src} alt={image.alt ?? ''} width={image.width ?? 600} height={image.height ?? 750} sizes="(max-width: 650px) min(100vw, 18rem), 15rem" />
+        <Image src={image.src} alt={imageAlt(image.alt, "Director’s Message")} width={image.width ?? 600} height={image.height ?? 750} sizes="(max-width: 650px) min(100vw, 18rem), 15rem" />
         <div className={styles.copy}>
           <p className={styles.profileRole}>{cmsString(section?.greeting, message.greeting)}</p>
           <CmsHtml html={intro} />

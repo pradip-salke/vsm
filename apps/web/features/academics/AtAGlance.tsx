@@ -25,8 +25,11 @@ export function AtAGlance({ title = 'At a Glance', facts = atAGlance, applyText 
   // Facts left empty in the CMS are not shown and take no space.
   const shownFacts = facts.filter((fact) => filled(fact.value) || filled(fact.label));
   const showApply = filled(applyText) && filled(applyHref);
-  const showBrochure = filled(brochureText) && filled(brochureHref);
-  const showContact = filled(contactText) && filled(contactHref);
+  // A button shows whenever its text is filled in; an empty link uses the default destination.
+  const showBrochure = filled(brochureText);
+  const showContact = filled(contactText);
+  const brochureLink = filled(brochureHref) ? brochureHref.trim() : ENQUIRY_ANCHOR;
+  const contactLink = filled(contactHref) ? contactHref.trim() : '/contact-us/';
   if (!filled(title) && !shownFacts.length && !showApply && !(showActions && (showBrochure || showContact))) return null;
   return (
     <div className={styles.sticky}>
@@ -56,7 +59,7 @@ export function AtAGlance({ title = 'At a Glance', facts = atAGlance, applyText 
         <ul className={styles.actions} role="list">
           {showBrochure && (
             <li>
-              <a href={brochureHref} className={`${styles.action} ${styles.brochure}`}>
+              <a href={brochureLink} className={`${styles.action} ${styles.brochure}`}>
                 {brochureText}
                 <Icon src={icons.download} />
               </a>
@@ -64,7 +67,7 @@ export function AtAGlance({ title = 'At a Glance', facts = atAGlance, applyText 
           )}
           {showContact && (
             <li>
-              <Link href={contactHref} className={styles.action}>
+              <Link href={contactLink} className={styles.action}>
                 {contactText}
                 <MailIcon variant="dark" className={styles.mail} />
               </Link>

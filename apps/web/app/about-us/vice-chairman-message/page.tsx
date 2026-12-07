@@ -6,6 +6,7 @@ import { viceChairmanMessage as message } from '@/content/about';
 import styles from '../about.module.css';
 import { withSeo } from '@/lib/seo';
 import { getAboutPageContent, cmsImage, cmsString } from '@/lib/cms-content';
+import { imageAlt } from '@/lib/alt';
 
 const metadata: Metadata = { title: 'Vice Chairman Message', description: 'A message to VSM students and families from the Vice Chairman.', alternates: { canonical: '/about-us/vice-chairman-message/' } };
 
@@ -26,7 +27,7 @@ export default async function ViceChairmanMessagePage() {
   return <AboutPageShell title="Vice Chairman Message" active="Vice Chairman Message" viewportContent pageSlug="vice-chairman-message">
     <AboutSection title={cmsString(section?.title, 'Message From Vice Chairman')} className={`${styles.messagePageSection} ${styles.viceChairmanMessageSection}`}>
       <div className={styles.message}>
-        <Image src={image.src} alt={image.alt ?? ''} width={image.width ?? 600} height={image.height ?? 900} sizes="(max-width: 650px) min(100vw, 18rem), 15rem" />
+        <Image src={image.src} alt={imageAlt(image.alt, "Vice Chairman’s Message")} width={image.width ?? 600} height={image.height ?? 900} sizes="(max-width: 650px) min(100vw, 18rem), 15rem" />
         <div className={styles.copy}>
           <p className={styles.profileRole}>{cmsString(section?.greeting, message.greeting)}</p>
           <CmsHtml html={intro} />

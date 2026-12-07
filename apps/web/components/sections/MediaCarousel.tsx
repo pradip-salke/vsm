@@ -14,6 +14,7 @@ import { VideoPopup } from '@/components/ui/VideoPopup';
 import { ImageGalleryPopup } from '@/components/ui/ImageGalleryPopup';
 import { Button } from '@/components/ui/Button';
 import { videoThumbnailUrl } from '@/lib/video-url';
+import { imageAlt } from '@/lib/alt';
 
 type GalleryAlbum = { title: string; href: string; image: ImageAsset; images: ImageAsset[] };
 
@@ -98,7 +99,7 @@ export function MediaCarousel({
         <span className={styles.frame}>
           {item.image.src ? <Image
             src={youtubeThumbnail || item.image.src}
-            alt={item.image.alt}
+            alt={imageAlt(item.image.alt, item.title, "Life @ VSM")}
             width={item.image.width}
             height={item.image.height}
             sizes={variant === 'page' ? '(max-width: 767px) 85vw, 36vw' : '(max-width: 767px) 85vw, 42vw'}

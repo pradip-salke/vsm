@@ -52,6 +52,9 @@ export function Carousel({
   const targetRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
   const initializedLoopRef = useRef(false);
+  const draggingRef = useRef(false);
+  const goToRef = useRef<(index: number) => void>(() => undefined);
+  const activeRef = useRef(0);
   const looping = infiniteLoop && slides.length > 1;
   const physicalSlides = looping ? [slides[slides.length - 1], ...slides, slides[0]] : slides;
 
@@ -148,6 +151,7 @@ export function Carousel({
     if (!track) return;
     let frame = 0;
     const onScroll = () => {
+      if (draggingRef.current) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(syncActive);
     };
@@ -180,6 +184,7 @@ export function Carousel({
     const userInput = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
     track.addEventListener('scroll', onScroll, { passive: true });
     const onScrollSettle = () => {
+      if (draggingRef.current) return;
       if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
       settleTimerRef.current = window.setTimeout(normalizeLoopEdge, 120);
     };
@@ -216,6 +221,81 @@ export function Carousel({
     },
     [active, align, looping, positions, slides.length],
   );
+
+  goToRef.current = goTo;
+  activeRef.current = active;
+
+  // Touch swipes scroll the track natively; this adds the same for a mouse / pen drag.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    let drag: { id: number; x: number; y: number; scroll: number; started: boolean; from: number } | null = null;
+    let suppressClick = false;
+    const slideStep = () => {
+      const [first, second] = Array.from(track.children as HTMLCollectionOf<HTMLElement>);
+      return second ? second.offsetLeft - first.offsetLeft : first?.offsetWidth || track.clientWidth;
+    };
+    const down = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || event.button !== 0 || (event.target as Element).closest('input, textarea, select, iframe, [data-no-drag]')) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, scroll: track.scrollLeft, started: false, from: activeRef.current };
+    };
+    const move = (event: PointerEvent) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      if (!drag.started) {
+        if (Math.abs(dx) < 6) return;
+        if (Math.abs(event.clientY - drag.y) > Math.abs(dx)) { drag = null; return; }
+        drag.started = true;
+        draggingRef.current = true;
+        pausedRef.current = true;
+        try { track.setPointerCapture(event.pointerId); } catch { /* pointer already released */ }
+        track.dataset.dragging = '';
+        track.style.scrollSnapType = 'none';
+        track.style.scrollBehavior = 'auto';
+      }
+      event.preventDefault();
+      track.scrollLeft = drag.scroll - dx;
+    };
+    const up = (event: PointerEvent) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const { started, x, from } = drag;
+      drag = null;
+      if (!started) return;
+      suppressClick = true;
+      window.setTimeout(() => { suppressClick = false; }, 0);
+      delete track.dataset.dragging;
+      track.style.scrollSnapType = '';
+      track.style.scrollBehavior = '';
+      draggingRef.current = false;
+      pausedRef.current = false;
+      const dx = event.clientX - x;
+      const count = slides.length;
+      const steps = Math.abs(dx) < 40 ? 0 : Math.max(1, Math.round(Math.abs(dx) / Math.max(slideStep(), 1)));
+      const raw = from + (dx < 0 ? steps : -steps);
+      const target = looping ? ((raw % count) + count) % count : Math.min(Math.max(raw, 0), count - 1);
+      goToRef.current(target);
+    };
+    const click = (event: MouseEvent) => {
+      if (!suppressClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const noNativeDrag = (event: DragEvent) => event.preventDefault();
+    track.addEventListener('pointerdown', down);
+    track.addEventListener('pointermove', move);
+    track.addEventListener('pointerup', up);
+    track.addEventListener('pointercancel', up);
+    track.addEventListener('click', click, true);
+    track.addEventListener('dragstart', noNativeDrag);
+    return () => {
+      track.removeEventListener('pointerdown', down);
+      track.removeEventListener('pointermove', move);
+      track.removeEventListener('pointerup', up);
+      track.removeEventListener('pointercancel', up);
+      track.removeEventListener('click', click, true);
+      track.removeEventListener('dragstart', noNativeDrag);
+    };
+  }, [looping, slides.length]);
 
   useEffect(() => {
     if (!autoplayMs || positions.length < 2) return;

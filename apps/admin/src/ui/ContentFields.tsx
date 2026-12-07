@@ -10,7 +10,7 @@ export type Value = string | number | boolean | Value[] | { [key: string]: Value
 
 const labels: Record<string, string> = {
   src: 'Image File Path / URL',
-  alt: 'Image Description (Alt Text)',
+  alt: 'Image Description (Alt Text, optional)',
   href: 'Link URL / Path',
   videoLink: 'Video URL',
   eyebrow: 'Section Eyebrow',
@@ -539,7 +539,7 @@ function EligibilityCriterionIconField({
         }}
       />
       <label className="cms-field cms-field--standard cms-eligibility-icon-meta">
-        <span className="cms-field-label">Alt (accessibility)</span>
+        <span className="cms-field-label">Alt (accessibility, optional)</span>
         <input
           type="text"
           disabled={readOnly}
@@ -1301,9 +1301,9 @@ export function Field({
             {isGalleryImage && <small>Upload an image above or paste a YouTube video link here.</small>}
           </label>
           <label className="cms-field cms-field--standard">
-            <span>Image Description (Alt Text)</span>
+            <span>Image Description (Alt Text, optional)</span>
             <input
-              placeholder="Describe image for accessibility"
+              placeholder="Optional · leave empty to use the page name"
               disabled={readOnly}
               value={altStr}
               onChange={(e) => onChange({ ...value, alt: e.target.value })}
@@ -1368,7 +1368,7 @@ export function Field({
       ? '/page-path or https://...'
       : 'Paste an image or file URL'
     : name === 'alt'
-      ? 'Describe what the image shows'
+      ? 'Optional · leave empty to use the page name'
       : `Enter ${label(name).toLowerCase()}`;
   const updatePrimitive = (next: string) => {
     if (name !== 'videoUrl' && name !== 'videoLink') {

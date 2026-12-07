@@ -11,6 +11,7 @@ import { normalizeVideoUrl } from '@/lib/video-url';
 import { testimonialFallbackImage, testimonials } from '@/content/shared';
 import styles from './Testimonials.module.css';
 import type { HomeHeading } from '@vsmedu/contracts/home';
+import { imageAlt } from '@/lib/alt';
 
 const initials = (name: string) =>
   name
@@ -27,7 +28,7 @@ export function Testimonials({ reduceBottomPadding = false, items = testimonials
     return (
       <figure key={`${item.name}-${index}`} className={styles.slide}>
         <div className={styles.media}>
-          <Image src={media.src} alt={media.alt} width={media.width} height={media.height} sizes="(max-width: 767px) 88vw, 55vw" />
+          <Image src={media.src} alt={imageAlt(media.alt, "Testimonial")} width={media.width} height={media.height} sizes="(max-width: 767px) 88vw, 55vw" />
           {videoUrl && (
             <button
               type="button"

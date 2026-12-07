@@ -9,6 +9,7 @@ import styles from './CareerPage.module.css';
 import { withSeo } from '@/lib/seo';
 import { cmsImage, cmsString, getCareerPageContent, type CmsImage } from '@/lib/cms-content';
 import { homeDefaults, type HomeContent } from '@vsmedu/contracts/home';
+import { imageAlt } from '@/lib/alt';
 
 const metadata: Metadata = {
   title: 'Career | Valia School of Management',
@@ -45,7 +46,7 @@ export default async function CareerPage() {
             <div className={styles.imageWrap}>
               <Image
                 src={image.src}
-                alt={image.alt ?? ''}
+                alt={imageAlt(image.alt, "Career at VSM")}
                 width={image.width ?? 800}
                 height={image.height ?? 1000}
                 sizes="(max-width: 800px) 100vw, 42vw"

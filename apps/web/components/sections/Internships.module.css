@@ -83,3 +83,8 @@
     animation: none;
   }
 }
+
+/* Swipe / drag to move the cards. */
+.viewport { cursor: grab; touch-action: pan-y; user-select: none; }
+.viewport[data-dragging] { cursor: grabbing; }
+.viewport img { -webkit-user-drag: none; }

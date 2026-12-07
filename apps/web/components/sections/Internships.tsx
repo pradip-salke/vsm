@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import { CarouselDots } from '@/components/ui/CarouselDots';
+import { useMarqueeDrag } from '@/components/ui/useMarqueeDrag';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { internships, type ImageAsset } from '@/content/shared';
 import styles from './Internships.module.css';
+import { imageAlt } from '@/lib/alt';
 
 export function Internships({ variant = 'default', items = internships, title = 'Summer Internship 2025-27' }: { variant?: 'default' | 'academic'; items?: (ImageAsset & { enabled?: boolean })[]; title?: string }) {
   const carouselRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [visibleCount, setVisibleCount] = useState(1);
   // A lone CMS slide is repeated to fill the same three-card track used by
@@ -19,6 +22,7 @@ export function Internships({ variant = 'default', items = internships, title = 
   // Preserve the existing pace as the CMS adds or removes internship slides.
   const durationMs = Math.max(1, (items.length / internships.length) * 18000);
   const dotCount = loopDotMode ? 3 : items.length ? Math.ceil(items.length / visibleCount) : 0;
+  useMarqueeDrag(viewportRef, [{ ref: trackRef, direction: 1 }], items.length ? durationMs : 0);
 
   useEffect(() => {
     const carousel = carouselRef.current;
@@ -69,13 +73,13 @@ export function Internships({ variant = 'default', items = internships, title = 
       <div className="container">
         <SectionHeading id="internship-title" title={title} align="center" />
         <div ref={carouselRef} className={styles.carousel} role="region" aria-roledescription="carousel" aria-label="Summer Internship 2025-27">
-          <div className={styles.viewport}>
+          <div ref={viewportRef} className={styles.viewport}>
             <div ref={trackRef} className={styles.track} style={items.length === 0 ? { animation: 'none' } : { '--internship-scroll-duration': `${durationMs}ms` } as CSSProperties}>
               {(items.length > 0 ? [0, 1, 2] : [0]).map((copy) => (
                 <ul key={copy} className={styles.group} role="list" aria-hidden={copy > 0 || undefined}>
                   {displayItems.map((card, index) => (
                     <li key={`${card.src}-${index}`} className={styles.card}>
-                      <Image src={card.src} alt={copy === 0 && (items.length !== 1 || index === 0) ? card.alt : ''} width={card.width} height={card.height} sizes="(max-width: 767px) 85vw, 30vw" />
+                      <Image src={card.src} alt={copy === 0 && (items.length !== 1 || index === 0) ? imageAlt(card.alt, "Summer Internships") : ''} width={card.width} height={card.height} sizes="(max-width: 767px) 85vw, 30vw" />
                     </li>
                   ))}
                 </ul>

@@ -8,6 +8,7 @@ import { CountUpValue } from '@/components/ui/CountUpValue';
 import { withSeo } from '@/lib/seo';
 import { getPlacementsPageContent, cmsString, type CmsImage } from '@/lib/cms-content';
 import { CmsHtml } from '@/components/ui/CmsHtml';
+import { imageAlt } from '@/lib/alt';
 
 const metadata: Metadata = {
   title: 'PGDM 2022–24 Placement Records',
@@ -43,7 +44,7 @@ export default async function PlacementBatch2022Page() {
           label="Placement records for PGDM 2022–24 batch"
           slides={placements.map((asset) => (
             <a className={styles.recordLink} href={asset.src} target="_blank" rel="noreferrer" key={asset.src}>
-              <Image src={asset.src} alt={asset.alt} width={724} height={1024} sizes="(max-width: 767px) 90vw, 30vw" />
+              <Image src={asset.src} alt={imageAlt(asset.alt, "PGDM 2022–24 Batch placement record")} width={724} height={1024} sizes="(max-width: 767px) 90vw, 30vw" />
             </a>
           ))}
           className={styles.recordCarousel}
@@ -55,7 +56,7 @@ export default async function PlacementBatch2022Page() {
           label="Internship records for PGDM 2022–24 batch"
           slides={internships.map((asset) => (
             <a className={styles.recordLink} href={asset.src} target="_blank" rel="noreferrer" key={asset.src}>
-              <Image src={asset.src} alt={asset.alt} width={724} height={1024} sizes="(max-width: 767px) 90vw, 30vw" />
+              <Image src={asset.src} alt={imageAlt(asset.alt, "PGDM 2022–24 Batch placement record")} width={724} height={1024} sizes="(max-width: 767px) 90vw, 30vw" />
             </a>
           ))}
           className={styles.recordCarousel}

@@ -118,3 +118,8 @@
   }
 }
 
+
+/* Swipe / drag to move the logos. */
+.rows { cursor: grab; touch-action: pan-y; user-select: none; }
+.rows[data-dragging] { cursor: grabbing; }
+.rows img { -webkit-user-drag: none; }

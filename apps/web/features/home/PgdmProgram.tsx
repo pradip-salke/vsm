@@ -10,6 +10,7 @@ import { VideoPopup } from '@/components/ui/VideoPopup';
 import { normalizeVideoUrl } from '@/lib/video-url';
 import styles from './PgdmProgram.module.css';
 import { homeDefaults, type HomeContent } from '@vsmedu/contracts/home';
+import { imageAlt } from '@/lib/alt';
 
 export function PgdmProgram({ content = homeDefaults.program }: { content?: HomeContent['program'] }) {
   const pgdmProgram = content;
@@ -19,7 +20,7 @@ export function PgdmProgram({ content = homeDefaults.program }: { content?: Home
   return (
     <section className={styles.section} aria-labelledby="pgdm-title">
       <div className={styles.media}>
-        <Image src={poster.src} alt={poster.alt} width={poster.width} height={poster.height} sizes="(max-width: 1023px) 100vw, 50vw" />
+        <Image src={poster.src} alt={imageAlt(poster.alt, "PGDM Programme")} width={poster.width} height={poster.height} sizes="(max-width: 1023px) 100vw, 50vw" />
         {videoUrl && <button type="button" className={styles.play} aria-label="Play PGDM program video" onClick={() => setVideoOpen(true)}>
           <Icon src={icons.play} size="100%" />
         </button>}

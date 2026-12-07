@@ -3,8 +3,10 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import Image from 'next/image';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { useMarqueeDrag } from '@/components/ui/useMarqueeDrag';
 import { recruiters } from '@/content/shared';
 import styles from './Recruiters.module.css';
+import { imageAlt } from '@/lib/alt';
 
 const LogoRow = memo(function LogoRow({ offset = false, rowRef, items, durationMs }: { offset?: boolean; rowRef: RefObject<HTMLDivElement | null>; items: typeof recruiters; durationMs: number }) {
   // Three identical sets keep the track wider than the viewport throughout its loop.
@@ -16,7 +18,7 @@ const LogoRow = memo(function LogoRow({ offset = false, rowRef, items, durationM
             const announced = copy === 0 && !offset;
             return (
               <li key={`${logo.src}-${index}`} className={styles.cell}>
-                <Image src={logo.src} alt={announced ? logo.alt : ''} width={logo.width} height={logo.height} sizes="200px" />
+                <Image src={logo.src} alt={announced ? imageAlt(logo.alt, "Recruiter logo") : ''} width={logo.width} height={logo.height} sizes="200px" />
               </li>
             );
           })}
@@ -29,11 +31,13 @@ const LogoRow = memo(function LogoRow({ offset = false, rowRef, items, durationM
 export function Recruiters({ home = false, items = recruiters, title = 'Companies Hiring Our PGDM Students' }: { home?: boolean; items?: typeof recruiters; title?: string }) {
   const leftRowRef = useRef<HTMLDivElement>(null);
   const rightRowRef = useRef<HTMLDivElement>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [visibleCount, setVisibleCount] = useState(1);
   // Keep the same per-logo travel speed as the original five-logo track when CMS items are added.
   const durationMs = Math.max(1, (items.length / recruiters.length) * 12000);
   const dotCount = items.length ? Math.ceil(items.length / visibleCount) : 0;
+  useMarqueeDrag(rowsRef, [{ ref: leftRowRef, direction: 1 }, { ref: rightRowRef, direction: -1 }], items.length > 1 ? durationMs : 0);
 
   useEffect(() => {
     const row = leftRowRef.current;
@@ -81,7 +85,7 @@ export function Recruiters({ home = false, items = recruiters, title = 'Companie
       <div className="container">
         <SectionHeading id="recruiters-title" title={title} align="center" />
       </div>
-      <div className={styles.rows}>
+      <div ref={rowsRef} className={styles.rows}>
         <LogoRow rowRef={leftRowRef} items={items} durationMs={durationMs} />
         {items.length > 1 && <LogoRow offset rowRef={rightRowRef} items={items} durationMs={durationMs} />}
       </div>

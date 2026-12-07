@@ -9,6 +9,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { faculty, facultyIntro, type FacultyMember } from '@/content/shared';
 import styles from './FacultySection.module.css';
 import { facultyProfileHtml, type HomeHeading } from '@vsmedu/contracts/home';
+import { imageAlt } from '@/lib/alt';
 
 type FacultySectionProps = {
   items?: FacultyMember[];
@@ -77,7 +78,7 @@ export function FacultyProfilePopup({
         <Image
           className={styles.modalPhoto}
           src={member.image.src}
-          alt={member.image.alt}
+          alt={imageAlt(member.image.alt, "Faculty")}
           width={member.image.width}
           height={member.image.height}
           sizes="(max-width: 767px) 45vw, 16.93vw"
@@ -126,7 +127,7 @@ export function FacultySection({ id = 'faculties', variant = 'page', items = fac
       <span className={styles.photo}>
         <Image
           src={member.image.src}
-          alt={member.image.alt}
+          alt={imageAlt(member.image.alt, "Faculty")}
           width={member.image.width}
           height={member.image.height}
           sizes="(max-width: 767px) 80vw, (max-width: 1279px) 40vw, 22vw"

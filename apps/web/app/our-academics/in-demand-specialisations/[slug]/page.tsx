@@ -86,7 +86,6 @@ export default async function SpecialisationPage({ params }: Props) {
             brochureHref={closingContent.glance.brochureHref}
             contactText={closingContent.glance.contactText}
             contactHref={closingContent.glance.contactHref}
-            showActions={false}
           />
         </aside>
         <main className={layout.main}>

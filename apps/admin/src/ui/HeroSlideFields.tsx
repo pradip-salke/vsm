@@ -28,7 +28,7 @@ export function HeroSlideFields({ value, onChange, disabled, upload, position, m
         />
       </div>
       <label className="cms-field cms-field--link"><span>Image path or URL</span><input required placeholder="/images/banner.jpg or https://…" disabled={disabled} value={asset.src} onChange={event => update('image', { ...asset, src: event.target.value })} /><small>Upload an image above, or enter an existing website image path.</small></label>
-      <label className="cms-field cms-field--standard"><span>Image description (alt text)</span><input placeholder="Describe the image for accessibility" disabled={disabled} value={asset.alt} onChange={event => update('image', { ...asset, alt: event.target.value })} /></label>
+      <label className="cms-field cms-field--standard"><span>Image description (alt text, optional)</span><input placeholder="Optional · leave empty to use the banner heading" disabled={disabled} value={asset.alt} onChange={event => update('image', { ...asset, alt: event.target.value })} /></label>
       <div className="cms-hero-columns"><label className="cms-field cms-hero-order"><span>Display order</span><input type="number" required min={1} max={maxPosition} disabled={disabled} value={position} onChange={event => onPositionChange(Number(event.target.value))} /></label><label className="cms-field cms-hero-status"><span>Status</span><select disabled={disabled} value={value.enabled ? 'active' : 'inactive'} onChange={event => update('enabled', event.target.value === 'active')}><option value="active">Active</option><option value="inactive">Inactive</option></select></label></div>
     </div>
   </div>;

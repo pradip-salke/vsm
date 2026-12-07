@@ -6,6 +6,7 @@ import { withSeo } from '@/lib/seo';
 import { getPlacementsPageContent, cmsString, type CmsImage } from '@/lib/cms-content';
 import { CmsHtml } from '@/components/ui/CmsHtml';
 import { getHomeContent } from '@/lib/home-content';
+import { imageAlt } from '@/lib/alt';
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeo('/placements/our-recruiters/', { alternates: { canonical: '/placements/our-recruiters/' } });
@@ -26,7 +27,7 @@ export default async function RecruitersPage() {
         <div className={styles.logoGrid}>
           {logos.map((company) => (
             <figure className={styles.logoCard} key={company.src}>
-              <Image src={company.src} alt={company.alt} width={company.width} height={company.height} sizes="(max-width: 767px) 42vw, (max-width: 1199px) 22vw, 16vw" />
+              <Image src={company.src} alt={imageAlt(company.alt, "Our Recruiters")} width={company.width} height={company.height} sizes="(max-width: 767px) 42vw, (max-width: 1199px) 22vw, 16vw" />
             </figure>
           ))}
         </div>

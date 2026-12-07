@@ -7,6 +7,7 @@ import type { FacultyMember } from '@/content/shared';
 import aboutStyles from '../about-us/about.module.css';
 import pageStyles from './FacultyPage.module.css';
 import styles from './FacultyDirectoryCards.module.css';
+import { imageAlt } from '@/lib/alt';
 
 export function FacultyDirectoryCards({ profiles: facultyMembers }: { profiles: FacultyMember[] }) {
   const [selected, setSelected] = useState<FacultyMember | null>(null);
@@ -28,7 +29,7 @@ export function FacultyDirectoryCards({ profiles: facultyMembers }: { profiles: 
             aria-haspopup="dialog"
             aria-label={`View profile: ${member.name}`}
           >
-            <Image src={member.image.src} alt={member.image.alt} width={member.image.width} height={member.image.height} sizes="(max-width: 650px) 100vw, (max-width: 1023px) 50vw, 25vw" />
+            <Image src={member.image.src} alt={imageAlt(member.image.alt, "Faculty")} width={member.image.width} height={member.image.height} sizes="(max-width: 650px) 100vw, (max-width: 1023px) 50vw, 25vw" />
             <span className={aboutStyles.profileCopy}>
               <span className={styles.cardTitle}>{member.name}</span>
               <span className={aboutStyles.profileRole}>{member.role}</span>

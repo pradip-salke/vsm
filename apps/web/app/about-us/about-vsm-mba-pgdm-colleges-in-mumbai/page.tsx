@@ -6,6 +6,7 @@ import { CmsHtml } from '../AboutComponents';
 import styles from '../about.module.css';
 import { withSeo } from '@/lib/seo';
 import { getAboutPageContent, cmsString } from '@/lib/cms-content';
+import { imageAlt } from '@/lib/alt';
 
 const metadata: Metadata = { title: 'About VSM', description: 'Learn about Valia School of Management, its vision and mission.', alternates: { canonical: '/about-us/about-vsm-mba-pgdm-colleges-in-mumbai/' } };
 
@@ -22,7 +23,7 @@ export default async function AboutVsmPage() {
     <AboutSection><CmsHtml html={introBody} /></AboutSection>
     <AboutSection className={styles.visionMissionSection} title={cmsString(visionMission?.title, 'Our Vision & Mission')}>
       <div className={styles.visionMission}>
-        {(cards ?? [{ title: 'Our Vision', text: aboutVsm.vision, image: { src: '/images/about/vision.png', alt: '' } }, { title: 'Our Mission', text: aboutVsm.mission, image: { src: '/images/about/mission.png', alt: '' } }]).map(card => <article className={styles.visionCard} key={card.title}><Image src={card.image.src} alt={card.image.alt} width={100} height={100} sizes="100px" /><div><h3>{card.title}</h3><p>{card.text}</p></div></article>)}
+        {(cards ?? [{ title: 'Our Vision', text: aboutVsm.vision, image: { src: '/images/about/vision.png', alt: '' } }, { title: 'Our Mission', text: aboutVsm.mission, image: { src: '/images/about/mission.png', alt: '' } }]).map(card => <article className={styles.visionCard} key={card.title}><Image src={card.image.src} alt={imageAlt(card.image.alt, card.title, "About VSM")} width={100} height={100} sizes="100px" /><div><h3>{card.title}</h3><p>{card.text}</p></div></article>)}
       </div>
     </AboutSection>
   </AboutPageShell>;

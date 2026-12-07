@@ -82,8 +82,7 @@ function contentSchema(value: unknown, documentKey: string, key = '', parent = '
     );
   }
   const masterItem = documentKey.startsWith('master-') && parent === 'items';
-  const imageAltRequired = masterItem && documentKey !== 'master-hero' && key === 'alt';
-  if (REQUIRED_KEYS.has(key) || key === 'src' || imageAltRequired) {
+  if (REQUIRED_KEYS.has(key) || key === 'src') {
     result = result.refine((v) => typeof v === 'string' && v.trim().length > 0, 'This field is required');
   }
   if (key === 'width' || key === 'height') return z.number().int().min(1).max(20000);

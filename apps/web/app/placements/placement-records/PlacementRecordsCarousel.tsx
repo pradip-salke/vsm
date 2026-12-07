@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { CarouselDots } from '@/components/ui/CarouselDots';
 import styles from './PlacementRecordsCarousel.module.css';
+import { imageAlt } from '@/lib/alt';
 
 type PlacementRecord = {
   src: string;
@@ -22,6 +23,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
   const [dragOffset, setDragOffset] = useState(0);
   const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
+  const [hovered, setHovered] = useState(false);
 
   const moveTo = useCallback((index: number, logicalIndex = index % records.length) => {
     const slide = slidesRef.current[index];
@@ -45,7 +47,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
   }, [physicalIndex]);
 
   useEffect(() => {
-    if (records.length < 2 || dragOffset !== 0) return;
+    if (records.length < 2 || dragOffset !== 0 || hovered) return;
     const timer = window.setInterval(() => {
       if (active === records.length - 1) {
         moveTo(records.length * 2, 0);
@@ -54,7 +56,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
       }
     }, 3500);
     return () => window.clearInterval(timer);
-  }, [active, moveTo, records.length, dragOffset]);
+  }, [active, moveTo, records.length, dragOffset, hovered]);
 
   // Slides are repeated three times; after landing on a copy, jump back to the middle copy without animating.
   const handleTransitionEnd = () => {
@@ -82,7 +84,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
     if (!current.moved) {
       if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(event.clientY - current.y)) return;
       current.moved = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* pointer already released */ }
       setNoTransition(true);
     }
     setDragOffset(dx);
@@ -116,6 +118,9 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
+        onPointerLeave={() => setHovered(false)}
+        onDragStart={(event) => event.preventDefault()}
         onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
       >
         <div
@@ -135,6 +140,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
                 href={record.src}
                 target="_blank"
                 rel="noreferrer"
+                draggable={false}
                 aria-hidden={isDuplicate || undefined}
                 tabIndex={isDuplicate ? -1 : undefined}
                 aria-label={`Open placement record ${originalIndex + 1} in a new tab`}
@@ -142,7 +148,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
                 <Image
                   draggable={false}
                   src={record.src}
-                  alt={isDuplicate ? '' : record.alt}
+                  alt={isDuplicate ? '' : imageAlt(record.alt, "Placement Records")}
                   width={record.width}
                   height={record.height}
                   sizes="(max-width: 599px) 90vw, (max-width: 900px) 45vw, 30vw"

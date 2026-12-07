@@ -8,6 +8,7 @@ import { Carousel } from '@/components/ui/Carousel';
 import type { HeroSlide } from '@/content/types';
 import styles from './PageHero.module.css';
 import { Button } from '@/components/ui/Button';
+import { imageAlt } from '@/lib/alt';
 
 type Crumb = { label: string; href?: string };
 
@@ -45,7 +46,7 @@ export function PageHero({ slides, actions, breadcrumb, size = 'home', className
           <Image
             className={styles.image}
             src={slide.image.src}
-            alt={slide.image.alt}
+            alt={imageAlt(slide.image.alt, slide.title)}
             width={slide.image.width}
             height={slide.image.height}
             sizes="100vw"

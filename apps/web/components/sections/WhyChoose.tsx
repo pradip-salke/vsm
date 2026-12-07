@@ -4,6 +4,7 @@ import { whyChooseIntro, whyChooseItems, type IconListItem, type ImageAsset } fr
 import { IconList } from './IconList';
 import styles from './WhyChoose.module.css';
 import type { HomeHeading } from '@vsmedu/contracts/home';
+import { imageAlt } from '@/lib/alt';
 
 type WhyChooseProps = {
   id?: string;
@@ -35,7 +36,7 @@ export function WhyChoose({ id = 'why-vsm', image, items = whyChooseItems, varia
           <div className={styles.media}>
             <Image
               src={image.src}
-              alt={image.alt}
+              alt={imageAlt(image.alt, "Why Choose VSM")}
               width={image.width}
               height={image.height}
               sizes={variant === 'page' ? '(max-width: 1023px) 100vw, 45vw' : '(max-width: 1023px) 100vw, 30vw'}

@@ -60,3 +60,4 @@
 @media (prefers-reduced-motion: reduce) {
   .track { transition: none; }
 }
+.viewport a, .viewport img { -webkit-user-drag: none; }

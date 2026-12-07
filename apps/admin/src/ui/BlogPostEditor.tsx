@@ -134,8 +134,8 @@ function ImageField({ label, value, alt, onChange, onAltChange, upload, disabled
       </div>
       {onAltChange && (
         <label className="cms-field" style={{ marginTop: 8 }}>
-          <span>Image description (alt text)</span>
-          <input value={alt ?? ''} disabled={disabled} onChange={(e) => onAltChange(e.target.value)} placeholder="Describe what the image shows" />
+          <span>Image description (alt text, optional)</span>
+          <input value={alt ?? ''} disabled={disabled} onChange={(e) => onAltChange(e.target.value)} placeholder="Optional · leave empty to use the blog title" />
         </label>
       )}
       {error && <p className="cms-error" role="alert">{error}</p>}

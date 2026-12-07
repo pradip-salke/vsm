@@ -94,8 +94,7 @@ export function createPageGroupService(options: PageGroupOptions) {
     }
     const isMasterItem = documentKey.startsWith('master-') && parent === 'items';
     const itemRequired = isMasterItem && (options.requiredItemKeys?.[documentKey] ?? []).includes(key);
-    const altRequired = key === 'alt' && documentKey.startsWith('master-') && documentKey !== 'master-hero';
-    if (required.has(key) || key === 'src' || itemRequired || altRequired) {
+    if (required.has(key) || key === 'src' || itemRequired) {
       result = result.refine((v) => typeof v === 'string' && v.trim().length > 0, 'This field is required');
     }
     if (key === 'width' || key === 'height') return z.number().int().min(1).max(20000);
