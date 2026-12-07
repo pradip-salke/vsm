@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { Icon } from './Icon';
 import type { FooterContent, FooterLink, FooterPhone } from '@vsmedu/contracts/footer';
+import { footerDefaults } from '@vsmedu/contracts/footer';
 import './footer-editor.css';
 
 export function FooterEditor({ canEdit }: { canEdit: boolean }) {
@@ -166,7 +167,7 @@ export function FooterEditor({ canEdit }: { canEdit: boolean }) {
   }
 
   // Contacts
-  function setContactField(field: 'heading' | 'email' | 'address', value: string) {
+  function setContactField(field: 'heading' | 'email' | 'address' | 'openTime', value: string) {
     updateContent((prev) => ({
       ...prev,
       contacts: { ...prev.contacts, [field]: value },
@@ -693,6 +694,17 @@ export function FooterEditor({ canEdit }: { canEdit: boolean }) {
                   disabled={!canEdit}
                   onChange={(e) => setContactField('address', e.target.value)}
                   placeholder="5th Floor, Valia College Building, Cosmopolitan Education Society Road…"
+                />
+              </label>
+              <label className="cms-footer-field cms-footer-field--full">
+                <span className="cms-footer-label">Opening Hours</span>
+                <input
+                  className="cms-footer-input"
+                  maxLength={300}
+                  value={content.contacts.openTime ?? footerDefaults.contacts.openTime}
+                  disabled={!canEdit}
+                  onChange={(e) => setContactField('openTime', e.target.value)}
+                  placeholder="Monday – Saturday, 10:00 AM – 06:00 PM"
                 />
               </label>
             </div>

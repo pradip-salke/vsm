@@ -19,7 +19,7 @@ const allPageLinks = [
   { label: 'Guest Speakers', href: '/list-of-speakers/' },
   { label: 'Photo Gallery', href: '/events/gallery/' },
   { label: 'Achievements', href: '/events/achievements/' },
-  { label: 'Speaker Bites', href: '/videos-of-speakers/' },
+  { label: 'Speaker Bytes', href: '/videos-of-speakers/' },
 ];
 
 const pageNav = (withoutEvents = false) => ({
@@ -194,7 +194,7 @@ export const eventsPages = {
   },
   'videos-of-speakers': {
     path: '/videos-of-speakers/',
-    navTitle: 'Speaker Bites',
+    navTitle: 'Speaker Bytes',
     sections: {
       hero: breadcrumb('Campus-Corporate Connect'),
       'page-nav': pageNav(),

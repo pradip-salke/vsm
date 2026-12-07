@@ -19,6 +19,9 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
   const [physicalIndex, setPhysicalIndex] = useState(records.length);
   const [trackOffset, setTrackOffset] = useState(0);
   const [noTransition, setNoTransition] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
 
   const moveTo = useCallback((index: number, logicalIndex = index % records.length) => {
     const slide = slidesRef.current[index];
@@ -42,7 +45,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
   }, [physicalIndex]);
 
   useEffect(() => {
-    if (records.length < 2) return;
+    if (records.length < 2 || dragOffset !== 0) return;
     const timer = window.setInterval(() => {
       if (active === records.length - 1) {
         moveTo(records.length * 2, 0);
@@ -51,13 +54,50 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
       }
     }, 3500);
     return () => window.clearInterval(timer);
-  }, [active, moveTo, records.length]);
+  }, [active, moveTo, records.length, dragOffset]);
 
+  // Slides are repeated three times; after landing on a copy, jump back to the middle copy without animating.
   const handleTransitionEnd = () => {
-    if (physicalIndex !== records.length * 2) return;
+    const count = records.length;
+    if (physicalIndex >= count && physicalIndex < count * 2) return;
     setNoTransition(true);
-    moveTo(records.length, 0);
+    moveTo(physicalIndex >= count * 2 ? physicalIndex - count : physicalIndex + count);
     requestAnimationFrame(() => setNoTransition(false));
+  };
+
+  const step = (direction: 1 | -1) => {
+    const next = physicalIndex + direction;
+    moveTo(next, ((next % records.length) + records.length) % records.length);
+  };
+
+  // Mouse, pen and touch: drag the track and let go to move one slide.
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (records.length < 2 || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
+  };
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    const dx = event.clientX - current.x;
+    if (!current.moved) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(event.clientY - current.y)) return;
+      current.moved = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setNoTransition(true);
+    }
+    setDragOffset(dx);
+  };
+  const onPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    drag.current = null;
+    if (!current.moved) return;
+    suppressClick.current = true;
+    const dx = event.clientX - current.x;
+    const threshold = Math.min(80, (viewportRef.current?.clientWidth ?? 300) * 0.15);
+    setNoTransition(false);
+    setDragOffset(0);
+    if (Math.abs(dx) > threshold) step(dx < 0 ? 1 : -1);
   };
 
   const repeatedRecords = [...records, ...records, ...records];
@@ -69,10 +109,18 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
       aria-roledescription="carousel"
       aria-label="Summer Internship 2025–27 placement records"
     >
-      <div ref={viewportRef} className={styles.viewport}>
+      <div
+        ref={viewportRef}
+        className={`${styles.viewport}${dragOffset !== 0 ? ` ${styles.dragging}` : ''}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
+      >
         <div
           className={`${styles.track} ${noTransition ? styles.noTransition : ''}`}
-          style={{ transform: `translateX(-${trackOffset}px)` }}
+          style={{ transform: `translateX(${dragOffset - trackOffset}px)` }}
           onTransitionEnd={handleTransitionEnd}
         >
           {repeatedRecords.map((record, index) => {
@@ -92,6 +140,7 @@ export function PlacementRecordsCarousel({ records }: { records: PlacementRecord
                 aria-label={`Open placement record ${originalIndex + 1} in a new tab`}
               >
                 <Image
+                  draggable={false}
                   src={record.src}
                   alt={isDuplicate ? '' : record.alt}
                   width={record.width}

@@ -57,6 +57,18 @@ export const ContactPageSchema = z.object({
     borivali: z.string().trim().url().max(2000).or(z.literal('')).default(''),
     ghatkopar: z.string().trim().url().max(2000).or(z.literal('')).default(''),
   }).default({ andheri: '', borivali: '', ghatkopar: '' }),
+  /** Opening hours per branch; empty uses the general opening hours. */
+  hours: z.object({
+    andheri: z.string().trim().max(300).default(''),
+    borivali: z.string().trim().max(300).default('Wednesday / Friday, 2 PM – 6 PM'),
+    ghatkopar: z.string().trim().max(300).default('Tuesday / Thursday, 2 PM – 6 PM'),
+  }).default({ andheri: '', borivali: 'Wednesday / Friday, 2 PM – 6 PM', ghatkopar: 'Tuesday / Thursday, 2 PM – 6 PM' }),
+  /** Phone numbers per branch (separate several with |); empty uses the general numbers. */
+  phones: z.object({
+    andheri: z.string().trim().max(300).default(''),
+    borivali: z.string().trim().max(300).default('7304343460'),
+    ghatkopar: z.string().trim().max(300).default('7304343478'),
+  }).default({ andheri: '', borivali: '7304343460', ghatkopar: '7304343478' }),
 });
 
 export const FooterContentSchema = z.object({
@@ -78,6 +90,7 @@ export const FooterContentSchema = z.object({
     email: z.string().trim().email('Valid email is required').max(254),
     phones: z.array(FooterPhoneSchema),
     address: z.string().trim().max(1000),
+    openTime: z.string().trim().max(300).default('Monday – Saturday, 10:00 AM – 06:00 PM'),
   }),
   contactPage: ContactPageSchema.default(ContactPageSchema.parse({})),
   socials: z.array(FooterSocialLinkSchema).optional().default([]),
@@ -112,7 +125,7 @@ export const footerDefaults: FooterContent = {
       { label: 'About VSM', href: '/about-us/about-vsm-mba-pgdm-colleges-in-mumbai/', openInNewTab: false },
       { label: 'Our Philosophy', href: '/about-us/our-philosophy/', openInNewTab: false },
       { label: 'Academic Advisory Board', href: '/about-us/academic-advisory-board/', openInNewTab: false },
-      { label: 'Trustee’s Message', href: '/about-us/trustee-message/', openInNewTab: false },
+      { label: 'Trustees’ Message', href: '/about-us/trustee-message/', openInNewTab: false },
       { label: 'Vice Chairman Message', href: '/about-us/vice-chairman-message/', openInNewTab: false },
       { label: 'Director Message', href: '/about-us/director-message/', openInNewTab: false },
       { label: 'Affiliation & Industry Leadership', href: '/about-us/affiliation-industry-leadership/', openInNewTab: false },
@@ -133,6 +146,7 @@ export const footerDefaults: FooterContent = {
       { label: '+91 730 434 3460', href: 'tel:+917304343460' },
     ],
     address: '5th Floor, Valia College Building, Cosmopolitan Education Society Road, Andheri & D. N. Nagar Metro Station, Andheri (West), Mumbai – 400 053.',
+    openTime: 'Monday – Saturday, 10:00 AM – 06:00 PM',
   },
   contactPage: ContactPageSchema.parse({}),
   socials: [

@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <ContactLocationProvider locations={footerContent.contactPage.locations} mapLinks={footerContent.contactPage.mapLinks}>
+        <ContactLocationProvider locations={footerContent.contactPage.locations} mapLinks={footerContent.contactPage.mapLinks} hours={footerContent.contactPage.hours} phones={footerContent.contactPage.phones}>
           <SiteHeader logoSrc={websiteLogo} socials={footerContent.socials} />
           <main id="main">
             {children}

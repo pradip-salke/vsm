@@ -20,9 +20,9 @@ export function SpeakerCards({ items, title, description }: { items: Speaker[]; 
   }, [selected]);
   function close() { setSelected(null); returnFocus.current?.focus(); }
   return <>
-    <div className={styles.speakerGrid}>{items.map((speaker, index) => <button type="button" className={styles.speaker} key={`${speaker.name}-${index}`} aria-haspopup="dialog" onClick={event => { returnFocus.current = event.currentTarget; setSelected(speaker); }}>
+    <div className={styles.speakerGrid}>{items.map((speaker, index) => <button type="button" className={styles.speaker} key={`${speaker.name}-${index}`} aria-haspopup="dialog" aria-label={`Read more about ${speaker.name}`} onClick={event => { returnFocus.current = event.currentTarget; setSelected(speaker); }}>
       <Photo speaker={speaker} />
-      <span className={styles.speakerCopy}><strong className={styles.speakerName}>{speaker.name}</strong>{(speaker.designation || speaker.role) && <span className={styles.speakerCardRole}>{speaker.designation || speaker.role}</span>}</span>
+      <span className={styles.speakerCopy}><strong className={styles.speakerName}>{speaker.name}</strong>{(speaker.designation || speaker.role) && <span className={styles.speakerCardRole}><span className={styles.speakerCardLabel}>Designation :</span> {speaker.designation || speaker.role}</span>}<span className={styles.speakerReadMore} aria-hidden="true">Read more <span>→</span></span></span>
     </button>)}</div>
     <dialog ref={dialog} className={styles.speakerDialog} aria-labelledby="speaker-dialog-name" onClose={close} onClick={event => { if (event.target === event.currentTarget) close(); }}>
       {selected && <div className={styles.speakerModalContent}>
@@ -32,10 +32,13 @@ export function SpeakerCards({ items, title, description }: { items: Speaker[]; 
         <Photo speaker={selected} modal />
         <div className={styles.speakerModalBody}>
           <h2 id="speaker-dialog-name">{selected.name}</h2>
-          {(selected.designation || selected.company || selected.role) && <p className={styles.speakerModalRole}>{[selected.designation || selected.role, selected.company].filter(Boolean).join(', ')}</p>}
-          {selected.date && <time className={styles.speakerDate} dateTime={selected.date}>{new Date(`${selected.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>}
-          {selected.topic && <p className={styles.speakerModalTopic}>Topic: {selected.topic}</p>}
-          {selected.description && <div className={styles.speakerDescription} dangerouslySetInnerHTML={{ __html: selected.description }} />}
+          <dl className={styles.speakerFacts}>
+            {(selected.designation || selected.role)?.trim() && <div><dt>Designation</dt><dd>{selected.designation || selected.role}</dd></div>}
+            {selected.company?.trim() && <div><dt>Company</dt><dd>{selected.company}</dd></div>}
+            {selected.date && <div><dt>Date</dt><dd><time dateTime={selected.date}>{new Date(`${selected.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></dd></div>}
+            {selected.topic?.trim() && <div><dt>Topic</dt><dd className={styles.speakerFactTopic}>{selected.topic}</dd></div>}
+          </dl>
+          {selected.description && <div className={styles.speakerDescription} tabIndex={0} aria-label="Speaker description" dangerouslySetInnerHTML={{ __html: selected.description }} />}
         </div>
         </div>
       </div>}

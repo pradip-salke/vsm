@@ -185,11 +185,14 @@ export function MediaCarousel({
       {activeVideo && <VideoPopup title={activeVideo.title} videoUrl={activeVideo.videoUrl} onClose={() => setActiveVideo(null)} />}
       {activeImageIndex !== null && (() => {
         const activeItem = items[activeImageIndex];
-        const album = activeItem ? findRelatedAlbum(activeItem, galleryAlbums) : undefined;
-        const images = activeItem?.galleryImages?.length ? activeItem.galleryImages : album?.images
+        // CMS gallery albums carry their own inner images; only fall back to the static albums when they don't.
+        const ownImages = activeItem?.galleryImages?.length ? activeItem.galleryImages : activeItem?.images?.filter((image) => image?.src);
+        const album = activeItem && !ownImages?.length ? findRelatedAlbum(activeItem, galleryAlbums) : undefined;
+        const images = ownImages?.length ? ownImages : album?.images
           ?? galleryAlbums.find((candidate) => gallerySlug(candidate.href) === galleryFallbackSlug)?.images
           ?? [];
-        return images.length ? <ImageGalleryPopup images={images} title={album?.title ?? title} initialIndex={0} onClose={() => setActiveImageIndex(null)} /> : null;
+        const popupTitle = ownImages?.length ? (activeItem?.title || activeItem?.caption || title) : (album?.title ?? title);
+        return images.length ? <ImageGalleryPopup images={images} title={popupTitle} initialIndex={0} onClose={() => setActiveImageIndex(null)} /> : null;
       })()}
     </section>
   );

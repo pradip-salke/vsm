@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { Icon } from '../Icon';
+import { MediaField } from '../MediaField';
 
 export const WEB_BASE = (import.meta.env.VITE_WEB_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
 
@@ -83,60 +84,23 @@ export async function uploadSeoImage(file: File) {
 
 export const previewSrc = (src: string) => (/^https?:\/\//.test(src) ? src : `${WEB_BASE}${src.startsWith('/') ? src : `/${src}`}`);
 
-export function ImageDrop({ value, onChange, label, hint, disabled, compact }: { value: string; onChange: (src: string) => void; label: string; hint?: string; disabled?: boolean; compact?: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [over, setOver] = useState(false);
-
-  async function take(file: File | undefined) {
-    if (!file || disabled) return;
-    setBusy(true);
-    setError('');
-    try {
-      onChange((await uploadSeoImage(file)).src);
-    } catch (cause) {
-      setError(errorText(cause, 'Upload failed'));
-    } finally {
-      setBusy(false);
-      if (input.current) input.current.value = '';
-    }
-  }
-
+export function ImageDrop({ value, onChange, label, hint, disabled }: { value: string; onChange: (src: string) => void; label: string; hint?: string; disabled?: boolean; compact?: boolean }) {
   return (
     <div className="seo-field">
       <span className="seo-label">{label}</span>
-      <div
-        className={`seo-dropzone${over ? ' is-over' : ''}${disabled ? ' is-disabled' : ''}`}
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={`${label}: drag and drop or browse to upload`}
-        onClick={() => !disabled && input.current?.click()}
-        onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && !disabled) { event.preventDefault(); input.current?.click(); } }}
-        onDragOver={(event) => { event.preventDefault(); setOver(true); }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(event) => { event.preventDefault(); setOver(false); void take(event.dataTransfer.files[0]); }}
+      <MediaField
+        value={value}
+        src={(current) => current}
+        previewUrl={previewSrc}
+        label={label}
+        disabled={disabled}
+        accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+        upload={async (file) => (await uploadSeoImage(file)).src}
+        onChange={onChange}
+        empty=""
       >
-        <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden onChange={(event) => void take(event.target.files?.[0])} />
-        {value ? (
-          <div className={`seo-drop-preview${compact ? ' is-compact' : ''}`}>
-            <img src={previewSrc(value)} alt="" />
-          </div>
-        ) : null}
-        <div className="seo-drop-copy">
-          <span className="seo-drop-icon">{busy ? <span className="button-spinner" /> : SeoIcon.upload(20)}</span>
-          <span className="seo-drop-text">{busy ? 'Uploading…' : <>Drag &amp; drop your image here or <span className="seo-link-text">browse</span></>}</span>
-          <span className="seo-drop-sub">JPG, PNG, GIF or WebP up to 2 MB – converted to WebP on upload</span>
-          {hint ? <span className="seo-drop-badges"><span className="seo-badge">Auto WebP</span><span className="seo-badge is-dim">{hint}</span></span> : null}
-        </div>
-      </div>
-      {value && !disabled ? (
-        <div className="seo-drop-actions">
-          <code className="seo-code-pill">{value}</code>
-          <button type="button" className="seo-text-button" onClick={() => onChange('')}>Remove</button>
-        </div>
-      ) : null}
-      {error ? <span className="seo-field-error" role="alert">{error}</span> : null}
+        {hint ? <span className="seo-drop-badges"><span className="seo-badge">Auto WebP</span><span className="seo-badge is-dim">{hint}</span></span> : null}
+      </MediaField>
     </div>
   );
 }

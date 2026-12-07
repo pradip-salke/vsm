@@ -83,7 +83,7 @@ export function ContactDetailsEditor({ canEdit }: { canEdit: boolean }) {
 
             <section className="seo-card">
               <h2 className="seo-card-title">Contact locations</h2>
-              <p className="seo-card-desc">Edit the address and Google Maps link for each location. Selecting a location in the Contact navigation updates only the address and map link in the Contact page footer.</p>
+              <p className="seo-card-desc">Edit the address, map link, opening hours and phone numbers for each location. Selecting a location in the Contact menu shows its details in the Enquire Now box and the footer of the Contact page. Leave hours or phone numbers empty to show the general ones.</p>
               <div className="seo-two-col">
                 {([
                   ['andheri', 'Andheri'],
@@ -96,6 +96,12 @@ export function ContactDetailsEditor({ canEdit }: { canEdit: boolean }) {
                     </Field>
                     <Field label={`${label} Google Maps embed URL`} htmlFor={`contact-map-link-${key}`}>
                       <input id={`contact-map-link-${key}`} type="url" className="seo-input" maxLength={2000} placeholder="https://www.google.com/maps/embed?..." value={content.mapLinks[key]} disabled={!canEdit || saving} onChange={(event) => updateContactPage('mapLinks', { ...content.mapLinks, [key]: event.target.value })} />
+                    </Field>
+                    <Field label={`${label} opening hours`} htmlFor={`contact-hours-${key}`}>
+                      <input id={`contact-hours-${key}`} className="seo-input" maxLength={300} placeholder="e.g. Wednesday / Friday, 2 PM – 6 PM" value={content.hours[key]} disabled={!canEdit || saving} onChange={(event) => updateContactPage('hours', { ...content.hours, [key]: event.target.value })} />
+                    </Field>
+                    <Field label={`${label} phone numbers`} htmlFor={`contact-phones-${key}`}>
+                      <input id={`contact-phones-${key}`} type="tel" className="seo-input" maxLength={300} placeholder="e.g. 7304343460 (separate several with |)" value={content.phones[key]} disabled={!canEdit || saving} onChange={(event) => updateContactPage('phones', { ...content.phones, [key]: event.target.value })} />
                     </Field>
                   </div>
                 ))}

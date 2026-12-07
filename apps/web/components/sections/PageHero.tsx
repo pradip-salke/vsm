@@ -80,7 +80,7 @@ export function PageHero({ slides, actions, breadcrumb, size = 'home', className
                   {slide.secondaryText && slide.secondaryHref && <Button href={slide.secondaryHref}>{slide.secondaryText}</Button>}
                 </div>
               </> : <>
-                <p className={styles.subtitle}>{slide.subtitle}</p>
+                {/<[a-z][^>]*>/i.test(slide.subtitle ?? '') ? <div className={styles.subtitle} dangerouslySetInnerHTML={{ __html: slide.subtitle ?? '' }} /> : <p className={styles.subtitle}>{slide.subtitle}</p>}
                 <div className={styles.actions}>{actions}</div>
               </>}
             </div>

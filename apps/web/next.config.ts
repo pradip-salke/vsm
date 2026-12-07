@@ -50,7 +50,10 @@ const config: NextConfig = {
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       { key: 'Content-Security-Policy', value: `default-src 'self'; ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; media-src 'self' https://vsmedu.com https://youtube.com https://www.youtube.com; frame-src https://www.google.com https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com; ${connectSrc}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'` },
-    ] }];
+    ] }, {
+      // Public site images may be read cross-origin so the CMS image cropper can re-edit them.
+      source: '/images/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+    }];
   },
 };
 export default config;

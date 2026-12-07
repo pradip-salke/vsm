@@ -66,7 +66,7 @@ const AICTE_SUBTITLES: Record<AcademicsKey, string> = {
   glance: 'Programme summary card in the left sidebar, with its Apply, Brochure and Contact buttons.',
   about: 'Programme introduction: section heading and one rich-text block for all body copy (links and lists in the editor).',
   templateSections: 'Display order places a section before: 1 About Program, 2 Program Videos, 3 Why VSM, 4 Gallery, 5 Curriculum, 6 Faculty, 7 Eligibility, 8 Fees, 9 Admission, 10 VSM Advantage; 11 places it after VSM Advantage.',
-  'program-videos': 'Carousel heading. Videos are managed in Events → Speaker Bites.',
+  'program-videos': 'Carousel heading. Videos are managed in Events → Speaker Bytes.',
   why: 'Why Choose VSM image and highlight list with icons.',
   gallery: 'Carousel heading is edited here. Gallery images and page visibility are managed in the shared Gallery CMS.',
   internships: 'Carousel heading. Internship slides are managed in Summer Internships.',

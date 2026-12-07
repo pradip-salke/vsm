@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
 import { RichSubtitle } from './RichSubtitle';
+import { MediaField } from './MediaField';
 import { useWebsiteAction } from './roleActions';
 
 export type Value = string | number | boolean | Value[] | { [key: string]: Value };
@@ -817,12 +818,12 @@ export function Field({
   hideLegend?: boolean;
   caption?: string;
 }) {
-  const isGalleryImage = useLocation().pathname.startsWith('/masters/gallery');
+  const pathname = useLocation().pathname;
+  const isGalleryImage = pathname.startsWith('/masters/gallery');
   const allowAdd = useWebsiteAction('add');
   const allowDelete = useWebsiteAction('delete');
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function upload(file?: File) {
     if (!file) return;
@@ -899,7 +900,7 @@ export function Field({
       };
 
       return (
-        <fieldset className="cms-list cms-simple-list">
+        <fieldset data-crop-key={name} className="cms-list cms-simple-list">
           <legend className="cms-list-legend">
             {label(name)} <span className="cms-count-badge">({value.length})</span>
           </legend>
@@ -1023,7 +1024,7 @@ export function Field({
       const listHeading = name === 'items' && itemTemplate && typeof itemTemplate === 'object' && !Array.isArray(itemTemplate) && 'displayOrder' in itemTemplate ? 'Icon List' : name === 'items' ? 'Why Choose VSM Highlights' : label(name);
 
       return (
-        <fieldset className="cms-list cms-simple-list">
+        <fieldset data-crop-key={name} className="cms-list cms-simple-list">
           <legend className="cms-list-legend">
             {listHeading} <span className="cms-count-badge">({value.length})</span>
           </legend>
@@ -1134,7 +1135,7 @@ export function Field({
       };
 
       return (
-        <fieldset className="cms-list cms-simple-list">
+        <fieldset data-crop-key={name} className="cms-list cms-simple-list">
           <legend className="cms-list-legend">Programme facts (At a Glance)</legend>
           <p className="cms-facts-hint">Update the label and value for each row. The number of rows is fixed for this section.</p>
           <div className="cms-marquee-rows">
@@ -1188,7 +1189,7 @@ export function Field({
 
     if (isCurriculumYearsArray) {
       return (
-        <fieldset className="cms-list cms-simple-list">
+        <fieldset data-crop-key={name} className="cms-list cms-simple-list">
           <legend className="cms-list-legend">
             {label(name)} <span className="cms-count-badge">({value.length})</span>
           </legend>
@@ -1202,7 +1203,7 @@ export function Field({
     }
 
     return (
-      <fieldset className="cms-list">
+      <fieldset data-crop-key={name} className="cms-list">
         <legend className="cms-list-legend">
           {label(name)} <span className="cms-count-badge">({value.length})</span>
         </legend>
@@ -1256,7 +1257,7 @@ export function Field({
   if (value && typeof value === 'object') {
     if (!name && isProgramFeesObject(value)) {
       return (
-        <fieldset className="cms-fields">
+        <fieldset data-crop-key={name} className="cms-fields">
           <ProgramFeesSection
             value={value}
             readOnly={readOnly}
@@ -1271,82 +1272,23 @@ export function Field({
     if (isImage) {
       const srcStr = String(value.src ?? '');
       const altStr = String(value.alt ?? '');
-      const filename = srcStr.split('/').pop() || 'No image selected';
-      const widthVal = Number(value.width ?? 0);
-      const heightVal = Number(value.height ?? 0);
 
       return (
-        <fieldset className="cms-fields cms-image-field-group">
+        <fieldset data-crop-key={name} className="cms-fields cms-image-field-group">
           <legend>{label(name)}</legend>
-          <div className="cms-reference-image-card">
-            <div className="cms-image-card-main">
-              {srcStr ? (
-                <div className="cms-image-thumb-wrap">
-                  <img
-                    className="cms-image-thumb"
-                    src={preview(srcStr)}
-                    alt={altStr || 'Preview'}
-                  />
-                </div>
-              ) : (
-                <div className="cms-image-placeholder">No image</div>
-              )}
-              <div className="cms-image-info">
-                <strong className="cms-image-filename">{filename}</strong>
-                <div className="cms-image-badges">
-                  {srcStr && <span className="cms-badge cms-badge--current">Current image</span>}
-                  {widthVal > 0 && heightVal > 0 && (
-                    <span className="cms-badge cms-badge--dims">
-                      {widthVal} × {heightVal}
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="cms-image-choose-btn"
-                  disabled={readOnly || uploading}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  {uploading ? 'Uploading…' : 'Drop new image or click replace'}
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  className="cms-visually-hidden"
-                  accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-                  disabled={readOnly || uploading}
-                  onChange={(e) => void upload(e.target.files?.[0])}
-                />
-              </div>
-              <div className="cms-image-action-icons">
-                {srcStr && (
-                  <a
-                    href={preview(srcStr)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cms-icon-btn"
-                    title="View full image"
-                  >
-                    <Icon name="eye" size={16} />
-                  </a>
-                )}
-                <button
-                  type="button"
-                  className="cms-icon-btn"
-                  disabled={readOnly || uploading}
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Replace image"
-                >
-                  <Icon name="edit" size={16} />
-                </button>
-              </div>
-            </div>
-            <div className="cms-image-hints">
-              <span>Files must be less than <strong>2 MB</strong>.</span>
-              <span>Allowed file types: <strong>png, jpg, jpeg, webp, svg</strong>.</span>
-            </div>
-            {error && <p role="alert" className="cms-error">{error}</p>}
-          </div>
+          <MediaField
+            value={value}
+            src={(current) => String((current as Record<string, Value>).src ?? '')}
+            previewUrl={preview}
+            label={label(name)}
+            disabled={readOnly}
+            upload={async (file) => {
+              const asset = await onUpload(file);
+              return { ...value, src: asset.src, width: asset.width, height: asset.height };
+            }}
+            onChange={(next) => onChange(next)}
+            empty={{ ...value, src: '' }}
+          />
 
           <label className="cms-field cms-field--link">
             <span>{isGalleryImage ? 'YouTube video link' : 'Image Path / URL'}</span>
@@ -1372,7 +1314,7 @@ export function Field({
     }
 
     return (
-      <fieldset className="cms-fields">
+      <fieldset data-crop-key={name} className="cms-fields">
         {!hideLegend && name && !/^\d+$/.test(name) && !name.startsWith('Item ') && (
           <legend>{label(name)}</legend>
         )}
@@ -1393,7 +1335,7 @@ export function Field({
             onChange={(v) => onChange({ ...value, [key]: v })}
           />
         ))}
-        {'subsectionTitle' in value && 'displayOrder' in value && 'items' in value && <fieldset className="cms-field"><legend>Section navigation</legend><label><input type="checkbox" disabled={readOnly} checked={value.navigationEnabled === true} onChange={event => onChange({ ...value, navigationEnabled: event.target.checked, navigationId: value.navigationId || (event.target.checked ? `section-${Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')}` : ''), navigationLabel: value.navigationLabel || '', navigationOrder: typeof value.navigationOrder === 'number' ? value.navigationOrder : 1 })} /> Add to section navigation</label>{value.navigationEnabled === true && <><label className="cms-field"><span>Tab Label</span><input required maxLength={120} disabled={readOnly} value={typeof value.navigationLabel === 'string' ? value.navigationLabel : ''} onChange={event => onChange({ ...value, navigationLabel: event.target.value })} /></label><label className="cms-field"><span>Tab Display Order</span><input type="number" min={1} max={1000} disabled={readOnly} value={typeof value.navigationOrder === 'number' ? value.navigationOrder : 1} onChange={event => onChange({ ...value, navigationOrder: Number(event.target.value) })} /></label></>}</fieldset>}
+        {'subsectionTitle' in value && 'displayOrder' in value && 'items' in value && <fieldset data-crop-key={name} className="cms-field"><legend>Section navigation</legend><label><input type="checkbox" disabled={readOnly} checked={value.navigationEnabled === true} onChange={event => onChange({ ...value, navigationEnabled: event.target.checked, navigationId: value.navigationId || (event.target.checked ? `section-${Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')}` : ''), navigationLabel: value.navigationLabel || '', navigationOrder: typeof value.navigationOrder === 'number' ? value.navigationOrder : 1 })} /> Add to section navigation</label>{value.navigationEnabled === true && <><label className="cms-field"><span>Tab Label</span><input required maxLength={120} disabled={readOnly} value={typeof value.navigationLabel === 'string' ? value.navigationLabel : ''} onChange={event => onChange({ ...value, navigationLabel: event.target.value })} /></label><label className="cms-field"><span>Tab Display Order</span><input type="number" min={1} max={1000} disabled={readOnly} value={typeof value.navigationOrder === 'number' ? value.navigationOrder : 1} onChange={event => onChange({ ...value, navigationOrder: Number(event.target.value) })} /></label></>}</fieldset>}
         {value.sectionType === 'text' && <div className="cms-field cms-field--long">
           <span className="cms-field-label">Optional image</span>
           <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml" disabled={readOnly || uploading} onChange={async event => {
@@ -1416,6 +1358,8 @@ export function Field({
   const link = name === 'videoLink' || name === 'videoUrl' || /href|url|^src$|^poster$|^icon$/i.test(name);
   const longText =
     /^(body|description|quote|answer|lead|subtitle|address|content|intro|itemsIntro|outro|employers|year1Intro|year2Intro|closing)$/i.test(name);
+  // Trustee Message name and designation use the full rich-text editor.
+  const richText = /^\/website\/about-us\/trustee-message(\/|$)/.test(pathname) && /^(name|role)$/.test(name);
   const plainLongText = /^(note|organisations|academic|bio|summary|metaDescription|emptyText)$/.test(name);
   const placeholder = link
     ? name === 'videoUrl' || name === 'videoLink'
@@ -1444,6 +1388,7 @@ export function Field({
 
   return (
     <label
+      data-crop-key={name}
       className={`cms-field cms-field--${size} ${typeof value === 'boolean' ? 'cms-checkbox' : ''}`}
     >
       <span className="cms-field-label">
@@ -1465,6 +1410,8 @@ export function Field({
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
         />
+      ) : richText ? (
+        <RichSubtitle label={caption ?? label(name)} value={String(value)} disabled={readOnly} onChange={(html) => onChange(html)} />
       ) : longText ? (
         <RichSubtitle value={String(value)} disabled={readOnly} onChange={(html) => onChange(html)} />
       ) : plainLongText ? (

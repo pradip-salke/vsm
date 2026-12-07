@@ -4,7 +4,7 @@ export const aboutPageList = [
   { label: 'About VSM', href: '/about-us/about-vsm-mba-pgdm-colleges-in-mumbai/', title: 'About VSM', subtitle: "Navigating Today's Business World with Tomorrow's Leaders" },
   { label: 'Our Philosophy', href: '/about-us/our-philosophy/', title: 'Our Philosophy', subtitle: 'Empowering Minds, Creating Leaders: The VSM Way of Continuous Growth' },
   { label: 'Academic Advisory Board', href: '/about-us/academic-advisory-board/', title: 'Academic Advisory Board', subtitle: "Navigating Today's Business World with Tomorrow's Leaders" },
-  { label: 'Trustee’s Message', href: '/about-us/trustee-message/', title: 'Message From Trustee', subtitle: 'Leaders Who Inspire Leadership' },
+  { label: 'Trustees’ Message', href: '/about-us/trustee-message/', title: 'Message From Trustee', subtitle: 'Leaders Who Inspire Leadership' },
   { label: 'Vice Chairman Message', href: '/about-us/vice-chairman-message/', title: 'Vice Chairman Message', subtitle: 'Leaders Who Inspire Leadership' },
   { label: 'Director Message', href: '/about-us/director-message/', title: "Director's Message", subtitle: 'Leaders Who Inspire Leadership' },
   { label: 'Affiliation & Industry Leadership', href: '/about-us/affiliation-industry-leadership/', title: 'Affiliation & Industry Leadership', subtitle: "Navigating Today's Business World with Tomorrow's Leaders" },

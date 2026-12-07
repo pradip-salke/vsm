@@ -11,6 +11,9 @@ import { useContactLocation } from './ContactLocationProvider';
 
 export function SiteFooter({ logoSrc, contacts }: { logoSrc: string; contacts: FooterContent['contacts'] }) {
   const contactLocation = useContactLocation();
+  const branch = contactLocation.isContactPage ? contactLocation.selectedLocation : null;
+  const phones = branch?.phones.length ? branch.phones : contacts.phones;
+  const openTime = branch?.hours.trim() || contacts.openTime;
   const [aboutExpanded, setAboutExpanded] = useState(false);
   const visibleAboutLinks = aboutLinks.slice(0, 5);
   const remainingAboutLinks = aboutLinks.slice(5);
@@ -92,11 +95,17 @@ export function SiteFooter({ logoSrc, contacts }: { logoSrc: string; contacts: F
                   <Icon src={icons.callOutline} />
                 </span>
                 <span>
-                  {contacts.phones.map((phone, index) => <span key={`${phone.href}-${phone.label}`}>
+                  {phones.map((phone, index) => <span key={`${phone.href}-${phone.label}`}>
                     {index > 0 && ' | '}<a href={phone.href}>{phone.label}</a>
                   </span>)}
                 </span>
               </li>
+              {openTime && <li>
+                <span className={styles.contactIcon}>
+                  <Icon src={icons.clock} />
+                </span>
+                <span><span className="visually-hidden">Opening hours: </span>{openTime}</span>
+              </li>}
               <li>
                 <span className={styles.contactIcon}>
                   <Icon src={icons.location} />

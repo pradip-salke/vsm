@@ -13,6 +13,9 @@ import { useContactLocation } from '@/components/layout/ContactLocationProvider'
 
 export function EnquirySection({ socials = [] }: { socials?: FooterSocialLink[] }) {
   const contactLocation = useContactLocation();
+  const branch = contactLocation.isContactPage ? contactLocation.selectedLocation : null;
+  const branchPhones = branch?.phones.length ? branch.phones : null;
+  const branchHours = branch?.hours.trim() ? branch.hours.trim() : '';
   const [content, setContent] = useState<HomeContent['enquiry']>(homeDefaults.enquiry);
 
   useEffect(() => {
@@ -66,7 +69,14 @@ export function EnquirySection({ socials = [] }: { socials?: FooterSocialLink[] 
           <div>
             <h3 className={styles.label}>{content.contactLabel}</h3>
             <p className={styles.value}>
-              {content.phones && content.phones.length > 0 ? (
+              {branchPhones ? (
+                branchPhones.map((phone, index) => (
+                  <span key={`${phone.href}-${index}`}>
+                    {index > 0 && ' | '}
+                    <a href={phone.href}>{phone.label}</a>
+                  </span>
+                ))
+              ) : content.phones && content.phones.length > 0 ? (
                 content.phones.map((phone, index) => (
                   <span key={`${phone.href}-${index}`}>
                     {index > 0 && ' | '}
@@ -81,7 +91,7 @@ export function EnquirySection({ socials = [] }: { socials?: FooterSocialLink[] 
           <div>
             <h3 className={styles.label}>{content.openTimeLabel}</h3>
             <p className={styles.value}>
-              {content.openTime.map((line, index) => (
+              {branchHours ? branchHours : content.openTime.map((line, index) => (
                 <span key={index}>
                   {index > 0 && <br />}
                   {line}

@@ -12,7 +12,7 @@ const aboutNav = () => ({
     { label: 'About VSM', href: ABOUT_HOME },
     { label: 'Our Philosophy', href: '/about-us/our-philosophy/' },
     { label: 'Academic Advisory Board', href: '/about-us/academic-advisory-board/' },
-    { label: 'Trustee’s Message', href: '/about-us/trustee-message/' },
+    { label: 'Trustees’ Message', href: '/about-us/trustee-message/' },
     { label: 'Vice Chairman Message', href: '/about-us/vice-chairman-message/' },
     { label: 'Director Message', href: '/about-us/director-message/' },
     { label: 'Affiliation & Industry Leadership', href: '/about-us/affiliation-industry-leadership/' },
@@ -133,7 +133,7 @@ export const aboutPages = {
   ),
   'trustee-message': page(
     '/about-us/trustee-message/',
-    'Trustee’s Message',
+    'Trustees’ Message',
     'Message From Trustee',
     LEADERS,
     {

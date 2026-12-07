@@ -115,7 +115,10 @@ function pageGroupMenus(base: string, pages: Record<string, { navTitle: string; 
 const placementsPageMenus = pageGroupMenus(
   '/website/placements',
   Object.fromEntries(placementsPageSlugs.map((slug) => [slug, placementsPages[slug]])) as Record<string, { navTitle: string; masterLabels: Record<string, string> }>
-);
+).map((page) => page.label === 'Our Recruiters' ? { ...page, children: [
+  ...page.children,
+  { label: 'Companies Hiring Our PGDM Students', path: '/masters/recruiters', description: 'Recruiter logos shown in the Companies Hiring Our PGDM Students slider.' },
+] } : page);
 const eventsPageMenus = pageGroupMenus(
   '/website/events',
   Object.fromEntries([...eventsPageSlugs].filter((slug) => slug !== 'gallery-2').sort((a, b) => {
@@ -236,7 +239,6 @@ export const adminMenu: AdminMenuGroup[] = [
   },
   { id: 'masters', label: 'Slider Masters', icon: 'package', children: [
     { label: 'Faculty Slider', path: '/masters/faculty', description: 'Faculty profiles.' },
-    { label: 'Companies Hiring Our PGDM Students', path: '/masters/recruiters' },
     { label: 'Summer Internship', path: '/masters/internships' },
     { label: 'Student Testimonials', path: '/masters/testimonials' },
   ] },

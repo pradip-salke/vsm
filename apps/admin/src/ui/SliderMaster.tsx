@@ -21,6 +21,7 @@ import { api } from '../lib/api';
 import { Field, blank, preview, type Value } from './ContentFields';
 import { Icon } from './Icon';
 import { HeroSlideFields } from './HeroSlideFields';
+import { MediaField } from './MediaField';
 import { RichSubtitle } from './RichSubtitle';
 import { actionAllowed, useRoleActions } from './roleActions';
 import { getActiveAdminMenuPath } from './navigation';
@@ -86,8 +87,15 @@ const heading = (item: Item, index: number, masterKey: SupportedMasterKey) => {
     const alt = typeof (asset as { alt?: unknown }).alt === 'string' ? String((asset as { alt: string }).alt) : '';
     return alt.trim() || `Slide ${index + 1}`;
   }
-  return String(item.title || item.name || item.caption || item.alt || `Slide ${index + 1}`);
+  return plainText(item.title || item.name || item.caption || item.alt) || `Slide ${index + 1}`;
 };
+/** Rich-text fields (hero heading/description) hold HTML; labels and table cells need the readable text only. */
+function plainText(value: unknown) {
+  const html = String(value ?? '');
+  if (!/[<&]/.test(html)) return html;
+  const text = new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, ' ').replace(/<\/(p|div|li)>/gi, '$& '), 'text/html').body.textContent ?? '';
+  return text.replace(/\s+/g, ' ').trim();
+}
 function image(item: Item) {
   if (typeof item.photoUrl === 'string' && item.photoUrl) return item.photoUrl;
   const asset = item.image && typeof item.image === 'object' && !Array.isArray(item.image) ? item.image : item;
@@ -103,88 +111,36 @@ function facultyDetails(item: Item): FacultyDetail[] {
 type FacultyImage = { src?: string; alt?: string; width?: number; height?: number };
 
 function SpeakerPhotoUpload({ value, disabled, onChange, upload }: { value: string; disabled: boolean; onChange: (src: string) => void; upload: (file: File) => Promise<{ src: string }> }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [over, setOver] = useState(false);
-  const [error, setError] = useState('');
-  async function take(file?: File) {
-    if (!file || disabled) return;
-    setError('');
-    try {
-      if (!/^image\/(png|jpeg|webp|avif)$/.test(file.type)) throw new Error('Choose a JPG, PNG, WebP or AVIF image.');
-      onChange((await upload(file)).src);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Image upload failed'); }
-    finally { if (input.current) input.current.value = ''; }
-  }
   return <div className="cms-field cms-speaker-photo-field"><span>Photo (optional)</span>
-    <div className={`cms-speaker-dropzone${over ? ' is-over' : ''}${disabled ? ' is-disabled' : ''}`} role="button" tabIndex={disabled ? -1 : 0} aria-label="Photo: drag and drop or browse to upload" onClick={() => { if (!disabled) input.current?.click(); }} onKeyDown={event => { if (!disabled && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); input.current?.click(); } }} onDragOver={event => { event.preventDefault(); if (!disabled) setOver(true); }} onDragLeave={() => setOver(false)} onDrop={event => { event.preventDefault(); setOver(false); void take(event.dataTransfer.files[0]); }}>
-      <input ref={input} className="cms-visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/avif" disabled={disabled} onClick={event => event.stopPropagation()} onChange={event => void take(event.target.files?.[0])} />
-      {value ? <img className="cms-speaker-drop-preview" src={preview(value)} alt="Speaker photo preview" /> : <span className="cms-speaker-drop-icon" aria-hidden="true">↑</span>}
-      <span className="cms-speaker-drop-copy"><strong>Drag &amp; drop your image here or <span>browse</span></strong><small>JPG, PNG, WebP or AVIF · Recommended 406 × 300 px (width × height) · Max 2 MB</small></span>
-    </div>
-    {value && <button type="button" className="cms-secondary cms-speaker-remove" disabled={disabled} onClick={() => onChange('')}>Remove photo</button>}
-    {error && <small className="cms-compact-image-error" role="alert">{error}</small>}
+    <MediaField
+      value={value}
+      src={(current) => current}
+      previewUrl={preview}
+      label="Speaker photo"
+      disabled={disabled}
+      accept="image/png,image/jpeg,image/webp,image/avif"
+      upload={async (file) => (await upload(file)).src}
+      onChange={onChange}
+      empty=""
+    />
   </div>;
 }
 
 function FacultyDetailsEditor({ item, readOnly, onChange, upload }: { item: Item; readOnly: boolean; onChange: (item: Item) => void; upload: (file: File) => Promise<{ src: string; alt: string; width: number; height: number }> }) {
   const update = (key: string, val: Value) => onChange({ ...item, [key]: val });
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [imgError, setImgError] = useState('');
   const asset = (item.image && typeof item.image === 'object' && !Array.isArray(item.image) ? item.image : {}) as FacultyImage;
   const details = facultyDetails(item);
-  async function replaceImage(file: File) {
-    setImgError('');
-    try {
-      const img = await upload(file);
-      update('image', { src: img.src, alt: img.alt, width: img.width, height: img.height } as Value);
-    } catch (cause) { setImgError(cause instanceof Error ? cause.message : 'Image upload failed'); }
-  }
   return <>
-    <div className="cms-compact-image cms-faculty-image">
-      {asset.src ? (
-        <div className="cms-compact-image-wrap">
-          <img className="cms-compact-image-thumb" src={preview(String(asset.src))} alt={String(asset.alt ?? '')} />
-          <button
-            type="button"
-            className="cms-compact-image-replace"
-            disabled={readOnly}
-            onClick={() => fileInputRef.current?.click()}
-            title="Replace image"
-          >
-            Replace
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            className="cms-visually-hidden"
-            accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-            disabled={readOnly}
-            onChange={e => { if (e.target.files?.[0]) void replaceImage(e.target.files[0]); } }
-          />
-        </div>
-      ) : (
-        <div className="cms-compact-image-empty">
-          <button
-            type="button"
-            className="cms-compact-image-choose"
-            disabled={readOnly}
-            onClick={() => fileInputRef.current?.click()}
-            title="Choose image"
-          >
-            Upload profile image
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            className="cms-visually-hidden"
-            accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-            disabled={readOnly}
-            onChange={e => { if (e.target.files?.[0]) void replaceImage(e.target.files[0]); } }
-          />
-        </div>
-      )}
-      {imgError && <small className="cms-compact-image-error" role="alert">{imgError}</small>}
-      <small>PNG, JPG, WebP, AVIF, SVG Â· maximum 2 MB</small>
+    <div className="cms-field cms-faculty-image"><span>Profile photo</span>
+      <MediaField
+        value={asset}
+        src={(current) => String(current.src ?? '')}
+        previewUrl={preview}
+        label="Profile photo"
+        disabled={readOnly}
+        upload={async (file) => { const img = await upload(file); return { src: img.src, alt: img.alt || asset.alt || '', width: img.width, height: img.height }; }}
+        onChange={(image) => update('image', image as Value)}
+      />
     </div>
     <label className="cms-field"><span>Name</span><input value={String(item.name ?? '')} disabled={readOnly} onChange={event => update('name', event.target.value)} /></label>
     <label className="cms-field"><span>Designation</span><input value={String(item.role ?? '')} disabled={readOnly} onChange={event => update('role', event.target.value)} /></label>
@@ -534,7 +490,7 @@ export function SliderMaster({
     finally { setUploads(count => count - 1); }
   }
   function changeSort(key: typeof sort.key) { setSort({ key, direction: sort.key === key && sort.direction === 1 ? -1 : 1 }); setPage(1); }
-  const filtered = items.map((item, index) => ({ item, index })).filter(({ item, index }) => `${heading(item, index, master)} ${item.subtitle ?? ''} ${item.role ?? ''} ${(item.enabled !== false) ? 'active' : 'inactive'}`.toLowerCase().includes(query.toLowerCase())).sort((a, b) => {
+  const filtered = items.map((item, index) => ({ item, index })).filter(({ item, index }) => `${heading(item, index, master)} ${plainText(item.subtitle)} ${item.role ?? ''} ${(item.enabled !== false) ? 'active' : 'inactive'}`.toLowerCase().includes(query.toLowerCase())).sort((a, b) => {
     const comparison = sort.key === 'order' ? a.index - b.index : sort.key === 'status' ? Number(b.item.enabled !== false) - Number(a.item.enabled !== false) : heading(a.item, a.index, master).trim().localeCompare(heading(b.item, b.index, master).trim(), undefined, { numeric: true, sensitivity: 'base' });
     return comparison * sort.direction || a.index - b.index;
   });
@@ -715,7 +671,7 @@ export function SliderMaster({
       </tr></thead><tbody>
         {!document ? <tr><td colSpan={routeScope === 'gallery' ? 6 : 5}>{error ? 'Slides could not be loaded.' : 'Loading slides…'}</td></tr> : rows.length === 0 ? <tr><td colSpan={routeScope === 'gallery' ? 6 : 5}>No {itemNoun.toLowerCase()}s found.</td></tr> : rows.map(({ item, index }) => <tr key={index}>
           <td>{index + 1}</td><td>{image(item) ? <img className="cms-slide-thumbnail" src={preview(image(item))} alt={String(item.alt || item.name || item.title || 'Slide preview')} /> : <span className="cms-no-image">No image</span>}</td>
-          <td><strong>{heading(item, index, master)}</strong>{(item.subtitle || item.role || item.batch) && <p>{String(item.subtitle || item.role || item.batch)}</p>}</td>
+          <td><strong>{heading(item, index, master)}</strong>{(item.subtitle || item.role || item.batch) && <p>{plainText(item.subtitle || item.role || item.batch)}</p>}</td>
           {routeScope === 'gallery' && <td><div className="cms-gallery-sections">{Array.isArray(item.sections) && item.sections.includes('life') && <span>Life @ VSM</span>}{(!Array.isArray(item.sections) || !item.sections.includes('life')) && <span className="cms-gallery-sections-empty">Gallery only</span>}</div></td>}
           <td><button type="button" className={`cms-status ${item.enabled !== false ? 'is-active' : 'is-inactive'}`} aria-pressed={item.enabled !== false} aria-label={`${item.enabled !== false ? 'Deactivate' : 'Activate'} ${itemNoun.toLowerCase()} ${index + 1}`} title={`Click to ${item.enabled !== false ? 'deactivate' : 'activate'}`} disabled={!canEdit || !allowEdit || busy} onClick={() => void toggleActive(index)}><span aria-hidden="true" />{item.enabled !== false ? 'Active' : 'Inactive'}</button></td>
           <td><div className="cms-row-actions"><button type="button" className="cms-edit-action" disabled={!canEdit || !allowEdit || busy} aria-label={`Edit ${itemNoun.toLowerCase()} ${index + 1}`} title={`Edit ${itemNoun.toLowerCase()}`} onClick={() => { navigate(`${listPath}/${index + 1}/edit${testimonialQuery}`); setError(''); setMessage(''); }}><Icon name="edit" size={18} /></button><button type="button" className="cms-delete-action" disabled={!canEdit || !allowDelete || busy} aria-label={`Delete ${itemNoun.toLowerCase()} ${index + 1}`} title={`Delete ${itemNoun.toLowerCase()}`} onClick={() => setDeleting(index)}><Icon name="trash" size={18} /></button></div></td>

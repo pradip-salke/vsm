@@ -12,6 +12,7 @@ export const icons = {
   mailOutline: `${FIG}/icon-mail-outline.svg`,
   callOutline: `${FIG}/icon-call-outline.svg`,
   location: `${FIG}/icon-location.svg`,
+  clock: `${FIG}/icon-clock.svg`,
   check: `${FIG}/icon-check.svg`,
   play: `${FIG}/icon-play.svg`,
   playSmall: `${FIG}/icon-play-sm.svg`,

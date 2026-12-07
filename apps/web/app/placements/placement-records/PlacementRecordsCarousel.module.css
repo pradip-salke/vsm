@@ -6,7 +6,12 @@
 .viewport {
   position: relative;
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
 }
+
+.dragging { cursor: grabbing; }
 
 .track {
   display: flex;
