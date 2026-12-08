@@ -1428,3 +1428,6 @@ textarea.cms-marquee-input {
 @media (max-width: 768px) {
   .cms-navigation-extra { order: 4; grid-template-columns: minmax(0, 1fr); }
 }
+
+/* At a Glance (academics sidebar) is optional: no field there is required. */
+#section-glance .cms-required { display: none; }

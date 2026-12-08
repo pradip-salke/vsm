@@ -148,7 +148,8 @@ function contentSchema(value: unknown, key = '', parent = '', documentKey = ''):
     }
   }
   if (
-    (['title', 'year', 'anchor', 'icon'].includes(key) && !(documentKey === 'templateSections' && ['title', 'icon'].includes(key))) ||
+    // At a Glance is optional: an empty title / facts simply hide that part of the box.
+    (['title', 'year', 'anchor', 'icon'].includes(key) && !(documentKey === 'templateSections' && ['title', 'icon'].includes(key)) && documentKey !== 'glance') ||
     lineCellRequired(key, documentKey, parent) ||
     (key === 'src' && parent !== 'avatar' && parent !== 'cardIcon')
   ) {

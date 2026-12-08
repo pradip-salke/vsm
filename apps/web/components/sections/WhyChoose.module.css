@@ -78,9 +78,9 @@
   border-radius: var(--radius-xl);
 }
 
-/* Academics column: image (488 × 606) is cut off by the right viewport edge, ~405px visible */
+/* Academics column: the image (488 × 606) sits fully inside the content column — nothing is cut off. */
 .column .body {
-  width: calc(100% + clamp(0px, 4.375vw, 84px));
+  width: 100%;
   grid-template-columns: minmax(0, 1.609fr) minmax(10rem, 1fr);
   column-gap: clamp(1rem, 3.49vw, 4.1875rem);
   margin-top: var(--why-heading-content-gap, calc(var(--academic-heading-gap, clamp(15px, 2.34375vw, 45px)) - var(--why-heading-ink-bottom, 2px)));
@@ -121,8 +121,8 @@
 
 .column .media img {
   aspect-ratio: 488 / 606;
-  object-position: left center;
-  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  object-position: center;
+  border-radius: var(--radius-xl);
 }
 
 @media (max-width: 1023px) {
@@ -149,9 +149,16 @@
     padding-top: clamp(0.5rem, 0.3rem + 0.6vw, 1.1rem);
   }
 
-  .media img,
-  .column .media img {
+  .media img {
     aspect-ratio: 16 / 10;
+    border-radius: var(--radius-xl);
+  }
+
+  /* Keep the academics image's own portrait shape on small screens instead of cropping it to a strip. */
+  .column .media img {
+    width: min(100%, 26rem);
+    margin-inline: auto;
+    aspect-ratio: 488 / 606;
     border-radius: var(--radius-xl);
   }
 

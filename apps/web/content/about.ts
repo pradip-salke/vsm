@@ -42,7 +42,7 @@ export const aboutVsm = {
 };
 
 export const trusteeMessages = [
-  { name: 'Mr. Bharat Valia', role: 'President & Trustee, Cosmopolitan Education Society', image: 'trustee-bharat.jpg', paragraphs: [
+  { name: 'Mr. Bharat Valia', role: 'President & Trustee', organization: 'Cosmopolitan Education Society', image: 'trustee-bharat.jpg', paragraphs: [
     'At Valia School of Management (VSM), we are dedicated to nurturing the leaders of tomorrow. Our 2-year, full-time Post Graduate Diploma in Management (PGDM) program is a transformative journey designed to prepare students for success in the dynamic business world. With AICTE approval and a curriculum that integrates theoretical foundations with practical insights, we offer specializations in Marketing, Finance, Human Resources, Business Analytics, and Operations And Supply Chain Management.',
     'Through rigorous case studies and enriching guest sessions with industry experts, students gain a hands-on understanding of real-world challenges. Since our inception in 1961, the legacy of excellence in education has been our cornerstone. We are proud to carry this forward by empowering students with the knowledge and skills to innovate, lead, and create a meaningful impact in their professional and personal lives.',
     'Join us at VSM, and let’s embark on this journey to success together.',
@@ -50,8 +50,8 @@ export const trusteeMessages = [
     'The immersive learning experience, strengthened by case-based methodologies and expert-led guest lectures, equips students with the practical skills and deep insights required to thrive in a competitive environment. Since 1961, our vision has been to empower individuals to succeed in a fast-changing world, and we remain steadfast in this mission.',
     'We are excited to welcome aspiring leaders to join the VSM family and be part of our journey of creating future-ready professionals who will make a meaningful difference in society and the business landscape.',
   ] },
-  { name: 'Mrs. Alka Valia', role: 'Joint Secretary, Cosmopolitan Education Society', image: 'trustee-alka.jpg', paragraphs: [] },
-  { name: 'Mr. Nilesh Mehta', role: 'Joint Treasurer, Cosmopolitan Education Society', image: 'trustee-nilesh.jpg', paragraphs: [
+  { name: 'Mrs. Alka Valia', role: 'Joint Secretary', organization: 'Cosmopolitan Education Society', image: 'trustee-alka.jpg', paragraphs: [] },
+  { name: 'Mr. Nilesh Mehta', role: 'Joint Treasurer', organization: 'Cosmopolitan Education Society', image: 'trustee-nilesh.jpg', paragraphs: [
     'Cosmopolitan Education Society rooted in the mission of delivering value-based education in an intellectually, socially, and culturally enriching environment, the Society continues to uphold its legacy of nurturing responsible citizens through a harmonious blend of Indian traditions and modern technology.',
     'In alignment with our commitment to excellence and innovation, we are pleased to introduce Valia School of Management’s two-year full-time Post Graduate Diploma in Management (PGDM) program. This program is designed to equip future leaders with the skills and knowledge required to thrive in a dynamic global environment.',
     'We take pride in the Society’s continued role in shaping the future of education and fostering a better tomorrow. Your insights and support have always been instrumental in driving our initiatives forward.',

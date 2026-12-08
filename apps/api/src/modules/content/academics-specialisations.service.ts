@@ -150,7 +150,8 @@ function contentSchema(value: unknown, key = '', parent = '', documentKey = ''):
   }
 
   if (
-    (['title', 'year', 'anchor', 'icon'].includes(key) && !(documentKey.endsWith('.templateSections') && ['title', 'icon'].includes(key))) ||
+    // At a Glance is optional: an empty title / facts simply hide that part of the box.
+    (['title', 'year', 'anchor', 'icon'].includes(key) && !(documentKey.endsWith('.templateSections') && ['title', 'icon'].includes(key)) && !documentKey.endsWith('.glance')) ||
     (key === 'src' && parent !== 'avatar' && parent !== 'cardIcon')
   ) {
     result = result.refine((v) => typeof v === 'string' && v.trim().length > 0, 'This field is required');

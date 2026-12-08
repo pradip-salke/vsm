@@ -40,6 +40,12 @@ export function createSitePageStore(options: {
   // Older saved sections can lack fields that were added to the page defaults later.
   // Merge missing defaults on reads so editors submit a complete, schema-valid document.
   function withDefaults(defaultValue: unknown, savedValue: unknown): unknown {
+    // List items: give each saved item any field added to the item template later (empty text, default numbers / flags).
+    if (Array.isArray(defaultValue) && Array.isArray(savedValue)) {
+      const template = defaultValue[0];
+      if (!template || typeof template !== 'object' || Array.isArray(template)) return savedValue;
+      return savedValue.map((item) => item && typeof item === 'object' && !Array.isArray(item) ? withDefaults(blankLike(template), item) : item);
+    }
     if (
       defaultValue && savedValue &&
       typeof defaultValue === 'object' && !Array.isArray(defaultValue) &&
@@ -53,6 +59,13 @@ export function createSitePageStore(options: {
       ]));
     }
     return savedValue;
+  }
+
+  function blankLike(value: unknown): unknown {
+    if (typeof value === 'string') return '';
+    if (Array.isArray(value)) return [];
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, blankLike(entry)]));
+    return value;
   }
 
   function assertKnown(slug: string, key: string) {

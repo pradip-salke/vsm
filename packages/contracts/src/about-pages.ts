@@ -142,7 +142,8 @@ export const aboutPages = {
         items: [
           {
             name: 'Mr. Bharat Valia',
-            role: 'President & Trustee, Cosmopolitan Education Society',
+            role: 'President & Trustee',
+            organization: 'Cosmopolitan Education Society',
             image: img('trustee-bharat.jpg', 'Mr. Bharat Valia'),
             body: p(
               'At Valia School of Management (VSM), we are dedicated to nurturing the leaders of tomorrow. Our 2-year, full-time Post Graduate Diploma in Management (PGDM) program is a transformative journey designed to prepare students for success in the dynamic business world. With AICTE approval and a curriculum that integrates theoretical foundations with practical insights, we offer specializations in Marketing, Finance, Human Resources, Business Analytics, and Operations And Supply Chain Management.',
@@ -153,10 +154,11 @@ export const aboutPages = {
               'We are excited to welcome aspiring leaders to join the VSM family and be part of our journey of creating future-ready professionals who will make a meaningful difference in society and the business landscape.'
             ),
           },
-          { name: 'Mrs. Alka Valia', role: 'Joint Secretary, Cosmopolitan Education Society', image: img('trustee-alka.jpg', 'Mrs. Alka Valia'), body: '' },
+          { name: 'Mrs. Alka Valia', role: 'Joint Secretary', organization: 'Cosmopolitan Education Society', image: img('trustee-alka.jpg', 'Mrs. Alka Valia'), body: '' },
           {
             name: 'Mr. Nilesh Mehta',
-            role: 'Joint Treasurer, Cosmopolitan Education Society',
+            role: 'Joint Treasurer',
+            organization: 'Cosmopolitan Education Society',
             image: img('trustee-nilesh.jpg', 'Mr. Nilesh Mehta'),
             body: p(
               'Cosmopolitan Education Society rooted in the mission of delivering value-based education in an intellectually, socially, and culturally enriching environment, the Society continues to uphold its legacy of nurturing responsible citizens through a harmonious blend of Indian traditions and modern technology.',
@@ -169,7 +171,7 @@ export const aboutPages = {
       },
     },
     { messages: 'Trustee Messages' },
-    { messages: 'One block per trustee: photo, name, designation and message text. Add, remove and reorder trustees.' },
+    { messages: 'One block per trustee: photo, name, designation, organisation and message text. Add, remove and reorder trustees.' },
     seo('Message From Trustee', 'Messages from the President and Trustees of Cosmopolitan Education Society.')
   ),
   'vice-chairman-message': page(

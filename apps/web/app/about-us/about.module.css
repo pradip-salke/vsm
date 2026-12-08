@@ -65,8 +65,10 @@
 .message img { width: 100%; height: auto; max-height: 23rem; aspect-ratio: 4 / 5; border-radius: var(--radius-sm); background: var(--color-cream); object-fit: cover; }
 .trusteeMessages .message { grid-template-columns: 15rem minmax(0, 1fr); }
 .trusteeMessages .message img { height: 18.75rem; max-height: none; }
-.trusteeMessages .message > div { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 18.75rem; min-height: 0; overflow: clip; }
-.trusteeMessages .messageCopy { min-height: 0; overflow-y: auto; overscroll-behavior-y: auto; padding-right: .75rem; scrollbar-color: var(--color-primary) var(--color-cream); scrollbar-width: thin; }
+/* Name, designation and organisation keep their own height; only the message text scrolls in the space left. */
+.trusteeMessages .message > div { display: flex; flex-direction: column; height: 18.75rem; min-height: 0; overflow: clip; }
+.trusteeMessages .message > div > :not(.messageCopy) { flex: none; }
+.trusteeMessages .messageCopy { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: auto; padding-right: .75rem; scrollbar-color: var(--color-primary) var(--color-cream); scrollbar-width: thin; }
 .viewportContent { --about-nav-height: clamp(3.75rem, 5.365vw, 6.4375rem); padding-block: 0; }
 .viewportContent .content { display: flex; flex-direction: column; height: calc(100vh - var(--about-nav-height) - 2 * var(--section-spacing)); height: calc(100dvh - var(--about-nav-height) - 2 * var(--section-spacing)); min-height: 0; overflow: clip; }
 .viewportContent .section { display: flex; flex: 1; flex-direction: column; min-height: 0; }
@@ -78,6 +80,7 @@
 .messageName :is(p, div, ul, ol) + :is(p, div, ul, ol), .messageRole :is(p, div, ul, ol) + :is(p, div, ul, ol) { margin-top: .25rem; }
 .messageName :is(ul, ol), .messageRole :is(ul, ol) { padding-left: 1.25em; }
 .messageRole { margin-top: .35rem; color: var(--color-primary-dark); font-weight: var(--font-weight-regular, 400); }
+.messageOrganization { margin-top: .15rem; color: var(--color-text-answer); font-weight: var(--font-weight-regular, 400); }
 .messageRole :is(b, strong) { font-weight: var(--font-weight-bold); }
 .messageCopy { display: grid; gap: var(--space-4); margin-top: var(--space-4); color: var(--color-text-answer); line-height: var(--line-height-body); }
 .bullets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1rem; padding: 0; margin: var(--space-4) 0; list-style: none; }

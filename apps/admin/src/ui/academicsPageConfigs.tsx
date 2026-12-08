@@ -63,7 +63,7 @@ const AICTE_SECTIONS: AcademicsKey[] = [
 const AICTE_SUBTITLES: Record<AcademicsKey, string> = {
   hero: 'Breadcrumb trail for the banner. Heading, image and buttons are edited in Page Banner (slider).',
   tabs: 'The sticky in-page tab bar below the banner. Each anchor must match a section ID on the page.',
-  glance: 'Programme summary card in the left sidebar, with its Apply, Brochure and Contact buttons.',
+  glance: 'Programme summary card in the left sidebar, with its Apply, Brochure and Contact buttons. Every field is optional: empty fields are hidden, and when all are empty the sidebar is removed and the page content uses the full width.',
   about: 'Programme introduction: section heading and one rich-text block for all body copy (links and lists in the editor).',
   templateSections: 'Display order places a section before: 1 About Program, 2 Program Videos, 3 Why VSM, 4 Gallery, 5 Curriculum, 6 Faculty, 7 Eligibility, 8 Fees, 9 Admission, 10 VSM Advantage; 11 places it after VSM Advantage.',
   'program-videos': 'Carousel heading. Videos are managed in Events → Speaker Bytes.',
@@ -166,7 +166,7 @@ const AIMA_SECTIONS: AimaKey[] = [
 const AIMA_SUBTITLES: Record<AimaKey, string> = {
   hero: 'Breadcrumb trail for the banner. Heading, image and buttons are edited in Page Banner (slider).',
   tabs: 'Sticky section navigation. Each anchor must match a section id on the AIMA page.',
-  glance: 'Sidebar summary card with Apply, Brochure and Contact actions.',
+  glance: 'Sidebar summary card with Apply, Brochure and Contact actions. Every field is optional: empty fields are hidden, and when all are empty the sidebar is removed and the page content uses the full width.',
   'about-vsm': 'Opening “About Program” block: heading, rich HTML, and specialisation chips with icons.',
   'about-aima': 'AIMA introduction, subsection title, and bullet list with icons.',
   templateSections: 'Add sections with a heading, description, subheading and icon list. Display order places a section before: 1 About VSM, 2 About AIMA, 3 About PGDM, 4 Program Structure, 5 Specialisations, 6 Course Modules, 7 Fees; 8 places it before Other Details and 9 places it after Other Details.',

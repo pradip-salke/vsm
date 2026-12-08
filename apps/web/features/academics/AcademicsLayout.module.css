@@ -67,7 +67,21 @@
   --academic-divider-right: calc(var(--edge) + 0.365vw);
   --academic-section-bottom: calc(var(--section-spacing) + 0.45vw);
   display: grid;
-  grid-template-columns: calc(var(--edge) + clamp(16rem, 26.094vw, 31.3125rem)) minmax(0, 1fr);
+  /* Sidebar = page edge + the At a Glance box (as wide as its Apply button) + a small gap, so no empty band is left beside it. */
+  --sidebar-content: clamp(15rem, 18.698vw, 22.4375rem);
+  --sidebar-gap: clamp(1.5rem, 3.125vw, 3.75rem);
+  grid-template-columns: calc(var(--edge) + var(--sidebar-content) + var(--sidebar-gap)) minmax(0, 1fr);
+}
+
+/* At a Glance is optional: when it has nothing to show the sidebar is dropped and the content takes the full width. */
+.sidebar:empty {
+  display: none;
+}
+
+.layout:has(> .sidebar:empty) {
+  --column-inset: var(--edge);
+  --academic-divider-left: var(--edge);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* The AICTE Figma frame spans the viewport on desktop. Keep the responsive
@@ -234,7 +248,8 @@
   --why-heading-top-padding: max(0px, calc(var(--why-column-heading-gap) - var(--why-heading-ink-top)));
   --why-heading-content-gap: max(0px, calc(var(--why-column-heading-gap) - 13px - var(--why-heading-ink-bottom)));
   --column-bleed: clamp(0px, 4.375vw, 84px);
-  padding: var(--why-heading-top-padding) 0 var(--academic-section-bottom) var(--column-inset);
+  /* Right padding matches the other content blocks so the image ends at the content edge instead of being cut by the viewport. */
+  padding: var(--why-heading-top-padding) calc(var(--edge) + 0.365vw) var(--academic-section-bottom) var(--column-inset);
   border-bottom: var(--border-width) solid var(--color-border-soft);
 }
 

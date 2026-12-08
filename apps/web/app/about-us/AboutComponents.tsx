@@ -25,7 +25,7 @@ export function ProfileGrid({ profiles, compact = false, advisory = false, unifo
   </div>;
 }
 
-export function MessageBlock({ name, role, image, paragraphs, body }: { name?: string; role?: string; image: string | CmsImage; paragraphs?: string[]; body?: string }) {
+export function MessageBlock({ name, role, organization, image, paragraphs, body }: { name?: string; role?: string; organization?: string; image: string | CmsImage; paragraphs?: string[]; body?: string }) {
   const src = typeof image === 'string' ? image : image.src;
   const plainName = name?.replace(/<[^>]*>/g, '').trim();
   const alt = typeof image === 'string' ? plainName ?? '' : image.alt ?? plainName ?? '';
@@ -35,6 +35,7 @@ export function MessageBlock({ name, role, image, paragraphs, body }: { name?: s
       {/* Name and designation are rich text from the CMS, so they may hold paragraphs or lists. */}
       {name && <div role="heading" aria-level={3} className={styles.messageName} dangerouslySetInnerHTML={{ __html: name }} />}
       {role && <div className={styles.messageRole} dangerouslySetInnerHTML={{ __html: role }} />}
+      {organization?.trim() && <div className={styles.messageOrganization}>{organization}</div>}
       {body ? <CmsHtml html={body} className={styles.messageCopy} /> : paragraphs && paragraphs.length > 0 && <div className={styles.messageCopy}>{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
     </div>
   </article>;

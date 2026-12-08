@@ -40,6 +40,7 @@ const labels: Record<string, string> = {
   question: 'FAQ Question',
   name: 'Full Name',
   role: 'Designation / Title',
+  organization: 'Organisation',
   expertise: 'Area of Expertise',
   experience: 'Total Industry / Teaching Experience',
   previous: 'Previous Company',

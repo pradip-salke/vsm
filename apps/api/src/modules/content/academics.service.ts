@@ -251,7 +251,9 @@ function contentSchema(value: unknown, key = '', parent = '', documentKey = ''):
     }
   }
   const captionRequired = key === 'caption' && academicsCaptionRequired.some((master) => documentKey === `master-${master}`);
-  if ((['title', 'year', 'anchor', 'icon'].includes(key) && !(documentKey === 'templateSections' && ['title', 'icon'].includes(key))) || captionRequired || (key === 'src' && parent !== 'avatar')) {
+  // At a Glance is optional: an empty title / facts simply hide that part of the box.
+  const glanceOptional = documentKey === 'glance';
+  if ((['title', 'year', 'anchor', 'icon'].includes(key) && !(documentKey === 'templateSections' && ['title', 'icon'].includes(key)) && !glanceOptional) || captionRequired || (key === 'src' && parent !== 'avatar')) {
     result = result.refine((v) => typeof v === 'string' && v.trim().length > 0, 'This field is required');
   }
   if (key === 'width' || key === 'height') result = z.number().int().min(1).max(20000);

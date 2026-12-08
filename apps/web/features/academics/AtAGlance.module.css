@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  width: min(100%, clamp(17rem, 17.708vw, 21.25rem));
+  width: min(100%, clamp(15rem, 18.698vw, 22.4375rem));
   padding: clamp(2rem, 2.917vw, 3.5rem) 0 1.5rem;
 }
 

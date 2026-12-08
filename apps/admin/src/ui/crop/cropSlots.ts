@@ -38,7 +38,7 @@ const RULES: Rule[] = [
   { route: /^\/website\/home-sections/, section: /^section-internships$/, slot: slot(549, 620, 'Summer internship card') },
 
   // Academics pages
-  { route: /^\/website\/academics/, section: /^section-why$/, slot: slot(488, 606, 'Why VSM image') },
+  { route: /^\/website\/academics/, section: /^section-why$/, slot: slot(440, 546, 'Why VSM image') }, // rendered size at 1920px, beside At a Glance
   { route: /^\/website\/academics/, section: /gallery/, slot: slot(535, 426, 'Gallery slide') },
 
   // About Us
