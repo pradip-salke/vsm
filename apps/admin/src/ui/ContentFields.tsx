@@ -1359,8 +1359,8 @@ export function Field({
   const link = name === 'videoLink' || name === 'videoUrl' || /href|url|^src$|^poster$|^icon$/i.test(name);
   const longText =
     /^(body|description|quote|answer|lead|subtitle|address|content|intro|itemsIntro|outro|employers|year1Intro|year2Intro|closing)$/i.test(name);
-  // Trustee Message name and designation use the full rich-text editor.
-  const richText = /^\/website\/about-us\/trustee-message(\/|$)/.test(pathname) && /^(name|role)$/.test(name);
+  // Trustee Message name, designation and organisation use the full rich-text editor.
+  const richText = /^\/website\/about-us\/trustee-message(\/|$)/.test(pathname) && /^(name|role|organization)$/.test(name);
   const plainLongText = /^(note|organisations|academic|bio|summary|metaDescription|emptyText)$/.test(name);
   const placeholder = link
     ? name === 'videoUrl' || name === 'videoLink'

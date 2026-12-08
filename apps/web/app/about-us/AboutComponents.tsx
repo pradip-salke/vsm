@@ -32,10 +32,10 @@ export function MessageBlock({ name, role, organization, image, paragraphs, body
   return <article className={styles.message}>
     <Image src={src.startsWith('https://') || src.startsWith('/') ? src : `/images/about/${src}`} alt={imageAlt(alt)} width={600} height={750} sizes="(max-width: 650px) min(100vw, 18rem), 15rem" />
     <div>
-      {/* Name and designation are rich text from the CMS, so they may hold paragraphs or lists. */}
+      {/* Name, designation and organisation are rich text from the CMS, so they may hold paragraphs or lists. */}
       {name && <div role="heading" aria-level={3} className={styles.messageName} dangerouslySetInnerHTML={{ __html: name }} />}
       {role && <div className={styles.messageRole} dangerouslySetInnerHTML={{ __html: role }} />}
-      {organization?.trim() && <div className={styles.messageOrganization}>{organization}</div>}
+      {organization?.replace(/<[^>]*>|&nbsp;/g, '').trim() && <div className={styles.messageOrganization} dangerouslySetInnerHTML={{ __html: organization }} />}
       {body ? <CmsHtml html={body} className={styles.messageCopy} /> : paragraphs && paragraphs.length > 0 && <div className={styles.messageCopy}>{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
     </div>
   </article>;
