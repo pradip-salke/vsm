@@ -53,6 +53,21 @@
   color: #008db1;
 }
 
+/* Image items (e.g. the VSM emblem): shown as uploaded, a little taller than the words. */
+.badge {
+  display: flex;
+  align-items: center;
+  height: 1.7em;
+}
+
+.badge img {
+  display: block;
+  border-radius: 0.12em;
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+
 @keyframes scroll {
   to {
     transform: translateX(-50%);

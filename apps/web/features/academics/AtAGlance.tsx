@@ -29,6 +29,8 @@ export function AtAGlance({ title = 'At a Glance', facts = atAGlance, applyText 
   const showBrochure = filled(brochureText);
   const showContact = filled(contactText);
   const brochureLink = filled(brochureHref) ? brochureHref.trim() : ENQUIRY_ANCHOR;
+  // An uploaded or linked PDF opens in a new tab; page links and #enquire-now stay in this tab.
+  const brochureIsFile = /\.pdf($|[?#])/i.test(brochureLink) || brochureLink.startsWith('/cms-media/');
   const contactLink = filled(contactHref) ? contactHref.trim() : '/contact-us/';
   if (!filled(title) && !shownFacts.length && !showApply && !(showActions && (showBrochure || showContact))) return null;
   return (
@@ -59,7 +61,7 @@ export function AtAGlance({ title = 'At a Glance', facts = atAGlance, applyText 
         <ul className={styles.actions} role="list">
           {showBrochure && (
             <li>
-              <a href={brochureLink} className={`${styles.action} ${styles.brochure}`}>
+              <a href={brochureLink} className={`${styles.action} ${styles.brochure}`} {...(brochureIsFile ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                 {brochureText}
                 <Icon src={icons.download} />
               </a>

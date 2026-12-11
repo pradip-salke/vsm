@@ -29,6 +29,7 @@ type GeneralItem = {
   city: string | null;
   message: string | null;
   source: string | null;
+  urgentCall?: boolean;
   status: string;
   submittedAt: string;
 };
@@ -261,7 +262,7 @@ export function EnquiriesPage({
         ? ['#', 'Name', 'Email', 'Phone', 'Position', 'Designation', 'Resume URL', 'Submitted At', 'Status']
         : type === 'application'
           ? ['#', 'Name', 'Email', 'Phone', 'City', 'Country', 'Qualification', 'Entrance Exam', 'Submitted At', 'Status']
-          : ['#', 'Name', 'Email', 'Phone', 'Organization', 'Designation', 'City', 'Message', 'Source', 'Submitted At', 'Status'];
+          : ['#', 'Name', 'Email', 'Phone', 'Organization', 'Designation', 'City', 'Message', 'Source', 'Urgent Call', 'Submitted At', 'Status'];
 
     const rows = sortedItems.map((item) => {
       if (type === 'career') {
@@ -303,6 +304,7 @@ export function EnquiriesPage({
           `"${g.city || ''}"`,
           `"${(g.message || '').replace(/"/g, '""')}"`,
           `"${g.source || ''}"`,
+          `"${g.urgentCall ? 'Yes' : 'No'}"`,
           `"${new Date(g.submittedAt).toLocaleString()}"`,
           `"${g.status || ''}"`,
         ];
@@ -552,6 +554,7 @@ export function EnquiriesPage({
                       <td className="cms-enquiry-id">#{item.id}</td>
                       <td>
                         <strong className="cms-enquiry-name">{displayName}</strong>
+                        {gen?.urgentCall && <span className="cms-urgent-badge" title="Kindly call, urgent">Urgent call</span>}
                       </td>
 
                       {career && (
@@ -833,6 +836,10 @@ export function EnquiriesPage({
                       <a href={`tel:${selectedItem.phone}`}>{selectedItem.phone}</a>
                     </p>
                   </div>
+                  {'urgentCall' in selectedItem && <div className="cms-detail-item">
+                    <label>Kindly call, urgent</label>
+                    <p>{selectedItem.urgentCall ? <span className="cms-urgent-badge">Yes – call urgently</span> : 'No'}</p>
+                  </div>}
                   <div className="cms-detail-item cms-detail-item--full">
                     <label>Source / Campaign</label>
                     <p>{selectedItem.source || 'website-enquire-now'}</p>

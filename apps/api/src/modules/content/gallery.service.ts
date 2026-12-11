@@ -103,6 +103,9 @@ export async function saveGalleryCollection(collection: string, input: unknown, 
   for (const item of parsed.content.items) {
     if (collection !== 'unified' && !item.pages?.length) throw new HttpError(400, 'GALLERY_PAGE_REQUIRED', 'Choose at least one page for each gallery image.');
   }
+  // Stamp new albums/images so the Events Photo Gallery can list the latest first (existing items keep their stamp).
+  const now = new Date().toISOString();
+  for (const item of parsed.content.items) if (typeof item.addedAt !== 'string') item.addedAt = now;
   return prisma.$transaction(async tx => {
     const old = await tx.websiteSetting.findUnique({ where: { key: recordKey } });
     if ((old?.updatedAt.toISOString() ?? null) !== parsed.updatedAt) throw new HttpError(409, 'CONTENT_CONFLICT', 'Gallery content changed elsewhere. Reload before saving.');
@@ -120,6 +123,10 @@ export async function saveGalleryCollection(collection: string, input: unknown, 
 export async function readPublicGallery(page: string) {
   if (!pageSet.has(page)) throw new HttpError(404, 'PAGE_NOT_FOUND', 'Unknown page');
   const unified = await readGalleryCollection('unified');
-  return unified.content.items.filter(item => item.enabled !== false && ((page === 'events-gallery' || page === 'events-gallery-2') || (Array.isArray(item.sections) && item.sections.includes('life'))));
+  const items = unified.content.items.filter(item => item.enabled !== false && ((page === 'events-gallery' || page === 'events-gallery-2') || (Array.isArray(item.sections) && item.sections.includes('life'))));
+  if (page !== 'events-gallery' && page !== 'events-gallery-2') return items;
+  // Photo Gallery: latest albums first. Albums saved together share a stamp and keep their CMS order (stable sort).
+  const added = (item: Record<string, unknown>) => (typeof item.addedAt === 'string' ? Date.parse(item.addedAt) || 0 : 0);
+  return [...items].sort((a, b) => added(b) - added(a));
 }
 

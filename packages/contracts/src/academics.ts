@@ -241,6 +241,8 @@ export const academicsDefaults = {
   },
   /** FAQ at the bottom of this page (`academics.faq` in DB) — independent of Home FAQ. */
   faq: structuredClone(academicPageFaqDefault),
+  /** Academics → AICTE → Mandatory Disclosure menu link opens this uploaded PDF in a new tab. */
+  mandatoryDisclosure: { title: 'Mandatory Disclosure', pdfHref: '' },
 };
 
 const mediaItem = (src: string, alt: string, width: number, height: number, caption = '', href = ''): AcademicsVideoItem => ({
@@ -304,6 +306,7 @@ export const academicsLabels = {
   admission: 'Admission Procedure',
   advantage: 'VSM Advantage',
   faq: 'FAQ (AICTE Page)',
+  mandatoryDisclosure: 'Mandatory Disclosure PDF',
 };
 
 /** Masters whose captions are required (shown under each slide on the page). */

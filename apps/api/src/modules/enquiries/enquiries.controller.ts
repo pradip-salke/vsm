@@ -53,6 +53,7 @@ export const generalEnquirySchema = z.object({
   city: z.string().trim().max(120).optional(),
   message: z.string().trim().min(5, 'Message is required').max(4000),
   source: z.string().trim().max(120).optional(),
+  urgentCall: z.boolean().optional(),
 });
 
 const careerSchema = z.object({

@@ -9,6 +9,8 @@
 }
 
 .inner {
+  /* Shared by the left logo lockup and the right-hand partner logos so both dividers match. */
+  --logo-w: clamp(9.5rem, 12vw, 15rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -23,7 +25,6 @@
  * → 20.18 → Harvard 111.05×69.40 (top +1.31). Everything derives from --logo-w so it scales as one unit.
  */
 .brand {
-  --logo-w: clamp(9.5rem, 12vw, 15rem);
   display: flex;
   align-items: flex-start;
   min-width: 0;
@@ -49,13 +50,24 @@
   flex: none;
   width: clamp(2.5rem, 4vw, 4.25rem);
   align-self: center;
-  margin-left: clamp(0.35rem, 0.7vw, 0.75rem);
 }
 
 .years {
   flex: none;
   width: calc(var(--logo-w) * 144.653 / 266);
-  margin: calc(var(--logo-w) * 1.31 / 266) 0 0 calc(var(--logo-w) * 14 / 266);
+  margin: calc(var(--logo-w) * 1.31 / 266) 0 0;
+}
+
+/* "|" between the left logos: VSM | Cosmopolitan Education Society | 65 Years */
+.logoDivider {
+  flex: none;
+  align-self: center;
+  /* Drawn as a border with a whole-pixel height: borders snap to device pixels, so both
+     dividers render at the same thickness and length on every screen scaling. */
+  width: 0;
+  height: round(calc(var(--logo-w) * 66 / 266), 1px); /* about 85% of the logo height */
+  margin-inline: clamp(0.5rem, 0.9vw, 1rem);
+  border-left: 2px solid var(--color-divider-dark);
 }
 
 .brandDivider {
@@ -202,6 +214,11 @@ button.dropdownLink {
 .nestedItem:hover > .submenu,
 .nestedItem:focus-within > .submenu,
 .nestedItem > .submenuTrigger[aria-expanded='true'] + .submenu { opacity: 1; visibility: visible; transform: none; }
+/* Only one submenu at a time: while the pointer is over the dropdown, the row under it wins
+   over a submenu that is still open from an earlier click or focus. */
+.dropdown:hover > .nestedItem:not(:hover) > .submenu { opacity: 0; visibility: hidden; transform: translateX(.5rem); }
+.nestedItem:hover > .submenuTrigger,
+.nestedItem > .submenuTrigger[aria-expanded='true'] { background: var(--color-sky); color: var(--color-primary); }
 .drawerNested { border-bottom: var(--border-width) solid var(--color-border); }
 .drawerNestedLink { display: flex; align-items: center; justify-content: space-between; padding: .45rem 0; color: var(--color-text-body); font-size: var(--font-size-input); cursor: pointer; list-style: none; }
 .drawerNestedLink::-webkit-details-marker { display: none; }
@@ -211,6 +228,13 @@ button.dropdownLink {
 .drawerNestedSub a:hover { color: var(--color-primary); }
 
 /* Figma: AICTE 92px → 68px → hamburger 50.52×39.3, ending 7.5px inside the gutter */
+/* Harvard | AICTE: same divider and spacing as the logo lockup on the left. */
+.partners {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -384,8 +408,7 @@ button.dropdownLink {
 }
 
 @media (min-width: 1280px) and (max-width: 1439px) {
-  .inner { gap: 0.5rem; }
-  .brand { --logo-w: 9.5rem; }
+  .inner { gap: 0.5rem; --logo-w: 9.5rem; }
   .society { width: 2.75rem; }
   .nav { margin-inline: 0.25rem auto; }
   .navList { --nav-font: 0.9375rem; gap: 0.5rem; }
@@ -393,7 +416,7 @@ button.dropdownLink {
 }
 
 @media (min-width: 768px) and (max-width: 1279px) {
-  .brand { --logo-w: clamp(9rem, 20vw, 12rem); }
+  .inner { --logo-w: clamp(9rem, 20vw, 12rem); }
   .society { width: clamp(2.75rem, 5vw, 3.75rem); }
 }
 
@@ -403,14 +426,17 @@ button.dropdownLink {
   }
 
   .brandDivider,
+  .partnerDivider,
   .harvard {
     display: none;
   }
 
   .inner { gap: clamp(0.5rem, 2vw, 1rem); }
-  .brand { --logo-w: clamp(6rem, 30vw, 8rem); align-items: center; }
-  .society { width: clamp(2rem, 9vw, 2.75rem); margin-left: 0.25rem; }
-  .years { display: block; width: clamp(3.125rem, 16vw, 4rem); margin: 0 0 0 clamp(0.125rem, 1vw, 0.4rem); }
+  .inner { --logo-w: clamp(6rem, 30vw, 8rem); }
+  .brand { align-items: center; }
+  .society { width: clamp(2rem, 9vw, 2.75rem); }
+  .years { display: block; width: clamp(3.125rem, 16vw, 4rem); margin: 0; }
+  .logoDivider { height: round(clamp(1.75rem, 8vw, 2.25rem), 1px); margin-inline: clamp(0.25rem, 1.5vw, 0.5rem); }
   /* Align the visible logo artwork and menu glyph with section content. The
      logo asset and icon are inset inside their boxes, so compensate equally
      on both sides of the shared page gutter. */

@@ -15,7 +15,7 @@ const pageNav = () => ({
   links: [
     { label: 'Our Recruiters', href: '/placements/our-recruiters/' },
     { label: 'Placement Records', href: '/placements/placement-records/' },
-    { label: 'Recruitment Enquiry', href: '/connect-with-us/' },
+    { label: 'For Recruiters', href: '/connect-with-us/' },
   ],
 });
 
@@ -287,9 +287,9 @@ export const placementsPages = {
   },
   'connect-with-us': {
     path: '/connect-with-us/',
-    navTitle: 'Recruitment Enquiry',
+    navTitle: 'For Recruiters',
     sections: {
-      hero: breadcrumb('Recruitment Enquiry'),
+      hero: breadcrumb('For Recruiters'),
       'page-nav': pageNav(),
       contact: {
         eyebrow: EYEBROW,
@@ -300,19 +300,27 @@ export const placementsPages = {
         phoneLabel: 'Contact number:',
         phones: ['+91 73043 43478', '+91 73043 43460'],
       },
+      'recruiter-contact': {
+        title: 'Head – Placement',
+        name: 'Mr. Daeevessh Jaisar',
+        phone: '88283 01174',
+        urgentLabel: 'Kindly call, urgent',
+      },
     },
-    masters: { hero: { items: [bannerSlide('Recruitment Enquiry')] } },
+    masters: { hero: { items: [bannerSlide('For Recruiters')] } },
     masterLabels: { hero: 'Page Banner' },
     masterSections: {},
     labels: {
       hero: HERO_LABEL,
       'page-nav': NAV_LABEL,
       contact: 'Contact Information',
+      'recruiter-contact': 'Head – Placement Contact & Urgent Call',
     },
     subtitles: {
       hero: HERO_SUBTITLE_TEXT,
       'page-nav': NAV_SUBTITLE,
       contact: 'Contact eyebrow, heading, introduction, labels, email addresses and phone numbers.',
+      'recruiter-contact': 'Placement head shown on the For Recruiters page (heading, name, phone), and the text of the "Kindly call, urgent" checkbox on its enquiry form. Leave the name and phone empty to hide the contact.',
     },
   },
 } satisfies Record<

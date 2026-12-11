@@ -27,14 +27,15 @@ export async function getProgramVideoContent(): Promise<{ title: string; items: 
   }
 }
 
-export async function getSpeakerVideoContent(): Promise<{
+/** Video page content for Speaker Bytes (default) or 1st Year Student Bytes. */
+export async function getSpeakerVideoContent(slug: 'videos-of-speakers' | 'student-bytes' = 'videos-of-speakers'): Promise<{
   title: string;
   description: string;
   videos: EventsVideoItem[];
 }> {
-  const fallback = eventsPages['videos-of-speakers'];
+  const fallback = eventsPages[slug];
   try {
-    const response = await fetch(`${apiBase}/api/v1/public/events/videos-of-speakers`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    const response = await fetch(`${apiBase}/api/v1/public/events/${slug}`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error(`Speaker video API returned ${response.status}`);
     const json: { data?: { sections?: { intro?: { title?: string; description?: string } }; masters?: { videos?: { items?: EventsVideoItem[] } } } } = await response.json();
     return {

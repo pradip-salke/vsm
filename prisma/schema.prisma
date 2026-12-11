@@ -248,6 +248,7 @@ model Enquiry {
   city           String?       @db.VarChar(120)
   message        String?       @db.VarChar(4000)
   source         String?       @db.VarChar(120)
+  urgentCall     Boolean       @default(false)
   consent        Boolean       @default(false)
   consentVersion String        @db.VarChar(40)
   consentedAt    DateTime?     @db.DateTime(3)

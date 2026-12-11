@@ -5,7 +5,7 @@ import './home-editor.css';
 import { Field, blank, type Value } from './ContentFields';
 import { academicTemplateSection } from '@vsmedu/contracts/academics';
 import { FaqSectionEditor, type FaqContent } from './FaqSectionEditor';
-import { type AcademicsPageEditorConfig, aictePageConfig, aimaPageConfig, facultyPageConfig } from './academicsPageConfigs';
+import { type AcademicsPageEditorConfig, aictePageConfig, aimaPageConfig, facultyPageConfig, visitingFacultyPageConfig } from './academicsPageConfigs';
 import { actionAllowed, useRoleActions } from './roleActions';
 
 type Document = { content: Value; updatedAt: string | null };
@@ -255,6 +255,29 @@ export function AcademicsPageEditor({
                         richAnswers={config.faq?.richAnswers}
                         onChange={(next) => change(key, next as Value)}
                       />
+                    ) : key === 'mandatoryDisclosure' && doc.content && typeof doc.content === 'object' && !Array.isArray(doc.content) ? (
+                      <fieldset className="cms-fields">
+                        <div className="cms-report-upload cms-field--long">
+                          <span className="cms-field-label">Mandatory Disclosure PDF</span>
+                          <div className="cms-report-upload-card">
+                            <span className="cms-report-upload-icon" aria-hidden="true">PDF</span>
+                            <div className="cms-report-upload-details">
+                              <strong>{typeof doc.content.pdfHref === 'string' && doc.content.pdfHref ? doc.content.pdfHref.split('/').pop() || 'Current PDF' : 'No PDF uploaded'}</strong>
+                              <small>PDF file, up to 20 MB</small>
+                              <label className={`cms-report-upload-button${readOnly ? ' is-disabled' : ''}`}>
+                                {uploads > 0 ? 'Uploading…' : doc.content.pdfHref ? 'Replace PDF' : 'Upload PDF'}
+                                <input className="cms-visually-hidden" type="file" accept="application/pdf,.pdf" disabled={readOnly} onChange={event => {
+                                  const file = event.target.files?.[0];
+                                  event.target.value = '';
+                                  if (file) void uploadReport(file).then(src => change(key, { ...(doc.content as Record<string, Value>), pdfHref: src })).catch(cause => setError(cause instanceof Error ? cause.message : 'PDF upload failed'));
+                                }} />
+                              </label>
+                            </div>
+                            {typeof doc.content.pdfHref === 'string' && doc.content.pdfHref && <a className="cms-report-upload-view" href={doc.content.pdfHref.startsWith('/') ? `${WEB_BASE}${doc.content.pdfHref}` : doc.content.pdfHref} target="_blank" rel="noopener noreferrer">View PDF ↗</a>}
+                          </div>
+                          <small className="cms-report-upload-hint">Save the page after uploading to publish the PDF.</small>
+                        </div>
+                      </fieldset>
                     ) : config.apiList === '/admin/about/eoa-report' && key === 'report' && doc.content && typeof doc.content === 'object' && !Array.isArray(doc.content) ? (
                       <fieldset className="cms-fields">
                         {Object.entries(doc.content).filter(([field]) => field !== 'linkHref').map(([field, value]) => <Field key={field} name={field} value={value} template={value} readOnly={readOnly} onUpload={upload} onChange={next => change(key, { ...(doc.content as Record<string, Value>), [field]: next })} />)}
@@ -401,4 +424,8 @@ export function AimaPgdmPageEditor({ canEdit }: { canEdit: boolean }) {
 /** Teaching Faculty — Page Sections */
 export function FacultyPageEditor({ canEdit }: { canEdit: boolean }) {
   return <AcademicsPageEditor canEdit={canEdit} config={facultyPageConfig} />;
+}
+
+export function VisitingFacultyPageEditor({ canEdit }: { canEdit: boolean }) {
+  return <AcademicsPageEditor canEdit={canEdit} config={visitingFacultyPageConfig} />;
 }

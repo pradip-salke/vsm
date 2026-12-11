@@ -11,19 +11,23 @@ import { getPlacementsPageContent, cmsString } from '@/lib/cms-content';
 export const placementPages = [
   { label: 'Our Recruiters', href: '/placements/our-recruiters/' },
   { label: 'Placement Records', href: '/placements/placement-records/' },
-  { label: 'Recruitment Enquiry', href: '/connect-with-us/' },
+  { label: 'For Recruiters', href: '/connect-with-us/' },
 ];
+
+/** Old names of the /connect-with-us/ page still stored in the CMS; shown as the new name. Any other label is kept as edited. */
+const LEGACY_RECRUITER_TITLES = new Set(['Recruitment Enquiry', 'Connect With Us']);
+const recruiterTitle = (value: unknown) => (typeof value === 'string' && LEGACY_RECRUITER_TITLES.has(value.trim()) ? 'For Recruiters' : value);
 
 export async function PlacementPageShell({ title, active, activeHref, children, pageSlug }: { title: string; active: string; activeHref?: string; children: ReactNode; pageSlug?: string }) {
   const cms = pageSlug ? await getPlacementsPageContent(pageSlug) : null;
   const hero = cms?.sections.hero ?? {};
-  const slide = { ...academicsHero, ...hero, title: cmsString(hero.title, title), subtitle: cmsString(hero.subtitle, "Navigating Today’s Business World with Tomorrow’s Leaders") };
+  const slide = { ...academicsHero, ...hero, title: cmsString(pageSlug === 'connect-with-us' ? recruiterTitle(hero.title) : hero.title, title), subtitle: cmsString(hero.subtitle, "Navigating Today’s Business World with Tomorrow’s Leaders") };
   const nav = cms?.sections['page-nav'];
-  const navLinks = (Array.isArray(nav?.links) ? nav.links as { label: string; href: string }[] : placementPages).map((link) => link.href.replace(/\/$/, '') === '/connect-with-us' ? { ...link, label: 'Recruitment Enquiry' } : link);
+  const navLinks = (Array.isArray(nav?.links) ? nav.links as { label: string; href: string }[] : placementPages).map((link) => link.href.replace(/\/$/, '') === '/connect-with-us' ? { ...link, label: String(recruiterTitle(link.label) || 'For Recruiters') } : link);
   const heroItems = Array.isArray(cms?.masters.hero?.items) ? cms.masters.hero.items as Record<string, unknown>[] : [];
   const slides = pageSlug === 'connect-with-us' && heroItems.length === 0
     ? [{ ...slide, title }]
-    : heroItems.filter(item => item.enabled !== false).map(item => ({ ...slide, ...item, ...(pageSlug === 'connect-with-us' && item.title === 'Connect With Us' ? { title: 'Recruitment Enquiry' } : {}) }) as typeof academicsHero);
+    : heroItems.filter(item => item.enabled !== false).map(item => ({ ...slide, ...item, ...(pageSlug === 'connect-with-us' ? { title: recruiterTitle(item.title) } : {}) }) as typeof academicsHero);
   return (
     <>
       <PageHero

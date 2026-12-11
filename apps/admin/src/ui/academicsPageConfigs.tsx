@@ -56,8 +56,9 @@ const AICTE_SECTIONS: AcademicsKey[] = [
   'eligibility',
   'fees',
   'admission',
-  'advantage',
+  // VSM Advantage was removed from the page; its saved data is kept but no longer edited.
   'faq',
+  'mandatoryDisclosure',
 ];
 
 const AICTE_SUBTITLES: Record<AcademicsKey, string> = {
@@ -65,19 +66,20 @@ const AICTE_SUBTITLES: Record<AcademicsKey, string> = {
   tabs: 'The sticky in-page tab bar below the banner. Each anchor must match a section ID on the page.',
   glance: 'Programme summary card in the left sidebar, with its Apply, Brochure and Contact buttons. Every field is optional: empty fields are hidden, and when all are empty the sidebar is removed and the page content uses the full width.',
   about: 'Programme introduction: section heading and one rich-text block for all body copy (links and lists in the editor).',
-  templateSections: 'Display order places a section before: 1 About Program, 2 Program Videos, 3 Why VSM, 4 Gallery, 5 Curriculum, 6 Faculty, 7 Eligibility, 8 Fees, 9 Admission, 10 VSM Advantage; 11 places it after VSM Advantage.',
+  templateSections: 'Display order places a section before: 1 About Program, 2 Program Videos, 3 Why VSM, 4 Gallery, 5 Curriculum, 6 Faculty, 7 Eligibility, 8 Fees, 9 Admission; 10 or 11 places it after Admission.',
   'program-videos': 'Carousel heading. Videos are managed in Events → Speaker Bytes.',
   why: 'Why Choose VSM image and highlight list with icons.',
   gallery: 'Carousel heading is edited here. Gallery images and page visibility are managed in the shared Gallery CMS.',
   internships: 'Carousel heading. Internship slides are managed in Summer Internships.',
   testimonials: 'Testimonial heading. Student testimonials and their optional video links are managed in Student Testimonials.',
   curriculum: 'Curriculum introduction and the Year 1 / Year 2 course tables.',
-  faculty: 'Faculty section headings. Faculty profiles are shared with the Home page Faculty Slider.',
+  faculty: 'Faculty section headings. Faculty profiles are shared with Slider Masters → Full-time / Visiting Faculty.',
   eligibility: 'Section heading and eligibility criteria (text + icon per row).',
   fees: 'Fee table heading, column headings, fee rows and footnote.',
   admission: 'Numbered admission steps with icons.',
   advantage: 'Edit the VSM Advantage heading and list.',
   faq: 'FAQ for this page only. Same editor layout as Home → FAQ: title, intro, button, Q&A; add and edit items, then save below.',
+  mandatoryDisclosure: 'PDF opened in a new tab from the website menu Academics → AICTE → Mandatory Disclosure. Until a PDF is uploaded, the menu item opens the AICTE PGDM page.',
 };
 
 const AICTE_ANCHORS: Record<AcademicsKey, string> = {
@@ -98,6 +100,7 @@ const AICTE_ANCHORS: Record<AcademicsKey, string> = {
   admission: 'admission-procedure',
   advantage: 'vsm-advantage',
   faq: 'faq',
+  mandatoryDisclosure: 'menu-pdf',
 };
 
 export const aictePageConfig: AcademicsPageEditorConfig = {
@@ -122,7 +125,7 @@ export const aictePageConfig: AcademicsPageEditorConfig = {
     hero: { to: `${ACADEMICS_CMS_PATH}/hero`, label: 'Manage Page Banner Slides →' },
     'program-videos': { to: '/website/events/videos-of-speakers/videos', label: 'Manage Speaker Videos →' },
     gallery: { to: '/masters/gallery/life', label: 'Manage Gallery images →' },
-    faculty: { to: '/masters/faculty', label: 'Manage Faculty Slider →' },
+    faculty: { to: '/masters/faculty', label: 'Manage Faculty →' },
     internships: { to: ACADEMICS_CMS_PATH + '/internships', label: 'Manage Academic Internship Slides' },
     testimonials: { to: ACADEMICS_CMS_PATH + '/testimonials', label: 'Manage Academic Testimonial Slides' },
   },
@@ -239,7 +242,8 @@ export const aimaPageConfig: AcademicsPageEditorConfig = {
   loadingLabel: 'Loading AIMA PGDM page sections…',
 };
 
-const FACULTY_SECTIONS: FacultyPageKey[] = ['hero', 'tabs', 'glance', 'intro', 'experience'];
+const FACULTY_SECTIONS: FacultyPageKey[] = ['hero', 'tabs', 'fullTimeBanner', 'glance', 'intro', 'experience'];
+const VISITING_FACULTY_SECTIONS: FacultyPageKey[] = ['visitingBanner', 'visitingGlance', 'visitingIntro', 'visitingExperience'];
 
 const FACULTY_SUBTITLES: Record<FacultyPageKey, string> = {
   templateSections: 'Display order places a section before: 1 Faculty Profiles, 2 Teaching Experience; 3 places it after Teaching Experience.',
@@ -248,6 +252,11 @@ const FACULTY_SUBTITLES: Record<FacultyPageKey, string> = {
   glance: 'Sidebar summary card: eyebrow, heading, intro text and the two fact rows. The Profiles count is the number of active faculty profiles.',
   intro: 'Heading block above the faculty grid. Faculty cards are managed in Faculty Profiles.',
   experience: 'Closing section heading and rich-text paragraph.',
+  fullTimeBanner: 'Banner heading and subtitle on the Full-time Faculty page. The banner image comes from Page Banner (slider).',
+  visitingBanner: 'Banner heading and subtitle on the Visiting Faculty page. The banner image comes from Page Banner (slider).',
+  visitingGlance: 'Sidebar summary card on the Visiting Faculty page. The Profiles count is the number of active visiting faculty.',
+  visitingIntro: 'Heading block above the visiting faculty cards. Also shown on the faculty carousels (Home, AICTE, AIMA, specialisations) when visitors switch to Visiting Faculty. Cards are managed in Slider Masters → Visiting Faculty.',
+  visitingExperience: 'Closing section heading and rich-text paragraph on the Visiting Faculty page.',
 };
 
 const FACULTY_ANCHORS: Record<FacultyPageKey, string> = {
@@ -257,22 +266,27 @@ const FACULTY_ANCHORS: Record<FacultyPageKey, string> = {
   glance: 'faculty-overview',
   intro: 'our-faculty',
   experience: 'faculty-experience',
+  fullTimeBanner: 'banner',
+  visitingBanner: 'banner',
+  visitingGlance: 'faculty-overview',
+  visitingIntro: 'our-faculty',
+  visitingExperience: 'faculty-experience',
 };
 
 export const facultyPageConfig: AcademicsPageEditorConfig = {
   apiList: '/admin/academics/teaching-faculty',
   apiBulk: '/admin/academics/teaching-faculty',
-  breadcrumbs: { group: 'Our Academics', parent: 'Faculty', current: 'Teaching Faculty CMS' },
-  title: 'Faculty – Page Sections',
+  breadcrumbs: { group: 'Our Academics', parent: 'Faculty', current: 'Full-time Faculty CMS' },
+  title: 'Full-time Faculty – Page Sections',
   description: (
     <>
-      Edit all in-page sections for <strong>{FACULTY_PAGE_PATH}</strong> in display order. Banner slides are under{' '}
+      Edit the text of <strong>/faculty/full-time-faculty/</strong> (also used on <strong>{FACULTY_PAGE_PATH}</strong>) in display order. The Visiting Faculty page has its own text in Visiting Faculty CMS. Banner slides are under{' '}
       <Link to={`${FACULTY_CMS_PATH}/hero`}>Page Banner (slider)</Link> and faculty cards under{' '}
       <Link to={`${FACULTY_CMS_PATH}/profiles`}>Faculty Profiles</Link>. Use <strong>Update Faculty Page</strong> to save every changed
       section together.
     </>
   ),
-  liveUrl: FACULTY_PAGE_PATH,
+  liveUrl: '/faculty/full-time-faculty/',
   sections: FACULTY_SECTIONS,
   labels: facultyPageLabels as Record<string, string>,
   subtitles: FACULTY_SUBTITLES as Record<string, string>,
@@ -292,4 +306,24 @@ export const facultyPageConfig: AcademicsPageEditorConfig = {
   loadError: 'Could not load the Faculty page sections',
   saveError: 'Could not save the Faculty page sections',
   loadingLabel: 'Loading Faculty page sections…',
+};
+
+/** Visiting Faculty page text: same API document set, only the visiting* sections. */
+export const visitingFacultyPageConfig: AcademicsPageEditorConfig = {
+  ...facultyPageConfig,
+  breadcrumbs: { group: 'Our Academics', parent: 'Faculty', current: 'Visiting Faculty CMS' },
+  title: 'Visiting Faculty – Page Sections',
+  description: (
+    <>
+      Edit the text of <strong>/faculty/visiting-faculty/</strong>: banner heading, sidebar summary, intro and closing section. Faculty cards are
+      managed in <Link to="/masters/faculty/visiting">Slider Masters → Visiting Faculty</Link>.
+    </>
+  ),
+  liveUrl: '/faculty/visiting-faculty/',
+  sections: VISITING_FACULTY_SECTIONS,
+  masterLinks: { visitingIntro: { to: '/masters/faculty/visiting', label: 'Manage Visiting Faculty →' } },
+  sectionPillPrefix: 'Visiting Faculty',
+  saveButtonLabel: '✓ Update Visiting Faculty Page',
+  saveBusyLabel: 'Saving Visiting Faculty Page…',
+  successMessage: (count) => `✓ Visiting Faculty page updated (${count} section${count > 1 ? 's' : ''} saved)`,
 };

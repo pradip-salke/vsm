@@ -15,3 +15,29 @@
   line-height: 1.3;
   text-transform: uppercase;
 }
+
+/* Designation, Company and Subject under the name. */
+.facts {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: var(--space-2);
+  color: var(--color-text-answer);
+  font-size: var(--font-size-paragraph);
+  line-height: 1.45;
+}
+
+.fact,
+.cardTitle {
+  /* Long text is cut to 2 lines on the card; the popup shows all of it. */
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.factLabel {
+  color: var(--color-heading);
+  font-weight: var(--font-weight-bold);
+}

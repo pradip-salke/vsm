@@ -1,7 +1,9 @@
-export type NavLink = { label: string; href: string };
+export type NavLink = { label: string; href: string; newTab?: boolean };
 export type NavItem = NavLink & { children?: NavItem[] };
 
 export const ACADEMICS_PGDM_PATH = '/our-academics/aicte-pgdm-courses-in-mumbai/';
+/** Redirects to the Mandatory Disclosure PDF uploaded in the admin (AICTE page editor). */
+export const MANDATORY_DISCLOSURE_PATH = '/our-academics/mandatory-disclosure/';
 export const APPLY_PATH = '/admissions/application-form/';
 export const ENQUIRY_ANCHOR = '#enquire-now';
 
@@ -55,17 +57,35 @@ export const mainNav: NavItem[] = [
     label: 'Academics',
     href: ACADEMICS_PGDM_PATH,
     children: [
-      { label: 'AICTE', href: ACADEMICS_PGDM_PATH },
-      { label: 'AIMA', href: '/our-academics/aima-pgdm/' },
-      ...specialisationLinks.map((link) => ({ label: link.label, href: link.href })),
-      { label: 'Faculty', href: '/faculty/' },
       {
-        label: 'Mandatory Disclosure',
-        href: '/our-academics/aicte-pgdm-courses-in-mumbai/',
+        label: 'AICTE',
+        href: ACADEMICS_PGDM_PATH,
         children: [
-          { label: 'Anti-Ragging Policy', href: '/anti-ragging-policy/' },
-          { label: 'Committee', href: '/committee/' },
+          { label: 'AICTE-PGDM', href: ACADEMICS_PGDM_PATH },
+          { label: 'Mandatory Disclosure', href: MANDATORY_DISCLOSURE_PATH, newTab: true },
+        ],
+      },
+      { label: 'AIMA-PGDM', href: '/our-academics/aima-pgdm/' },
+      {
+        label: 'Specialisations',
+        href: specialisationLinks[0]!.href,
+        children: specialisationLinks.map((link) => ({ label: link.label, href: link.href })),
+      },
+      {
+        label: 'Faculty',
+        href: '/faculty/',
+        children: [
+          { label: 'Full-time Faculty', href: '/faculty/full-time-faculty/' },
+          { label: 'Visiting Faculty', href: '/faculty/visiting-faculty/' },
+        ],
+      },
+      {
+        label: 'Committee & Awareness',
+        href: '/eoa-report/',
+        children: [
           { label: 'EOA Report', href: '/eoa-report/' },
+          { label: 'Committee', href: '/committee/' },
+          { label: 'Anti-Ragging Policy', href: '/anti-ragging-policy/' },
         ],
       },
     ],
@@ -86,7 +106,7 @@ export const mainNav: NavItem[] = [
     children: [
       { label: 'Our Recruiters', href: '/placements/our-recruiters/' },
       { label: 'Placement Records', href: '/placements/placement-records/' },
-      { label: 'Recruitment Enquiry', href: '/connect-with-us/' },
+      { label: 'For Recruiters', href: '/connect-with-us/' },
     ],
   },
   {
@@ -97,6 +117,8 @@ export const mainNav: NavItem[] = [
       { label: 'Photo Gallery', href: '/events/gallery/' },
       { label: 'Achievements', href: '/events/achievements/' },
       { label: 'Speaker Bytes', href: '/videos-of-speakers/' },
+      { label: '1st Year Student Bytes', href: '/events/student-bytes/' },
+      { label: 'VSM Warriors', href: '/events/vsm-warriors/' },
     ],
   },
   { label: 'Contact', href: '/contact-us/' },

@@ -280,6 +280,22 @@ export function EnquireNowEditor({ canEdit }: { canEdit: boolean }) {
                 </div>
               </div>
 
+              <div className="cms-enquire-field-row">
+                <div className="cms-enquire-field cms-enquire-field-full">
+                  <label className="cms-enquire-field-label" htmlFor="enquire-consent-text">Form Consent Text</label>
+                  <textarea
+                    id="enquire-consent-text"
+                    className="cms-enquire-textarea"
+                    rows={3}
+                    value={content.consentText ?? ''}
+                    disabled={readOnly}
+                    onChange={(e) => setField('consentText', e.target.value)}
+                    placeholder="I agree to receive information…"
+                  />
+                  <p className="cms-enquire-hint">Shown next to the required consent checkbox in every enquiry form. Left blank, the standard wording is used.</p>
+                </div>
+              </div>
+
               {/* Phones */}
               <div className="cms-enquire-field-row">
                 <div className="cms-enquire-field cms-enquire-field-full">
@@ -333,9 +349,9 @@ export function EnquireNowEditor({ canEdit }: { canEdit: boolean }) {
                 <div className="cms-enquire-field cms-enquire-field-full">
                   <label className="cms-enquire-field-label">Note</label>
                   <p className="cms-enquire-note">
-                    The enquiry form itself (name, email, phone, city, captcha, consent) is part of the frontend form component
-                    and is not editable from the CMS. Only the section labels, contact card details, and opening hours shown
-                    alongside it can be updated here.
+                    The enquiry form fields (name, email, phone, city, captcha) are part of the frontend form component
+                    and are not editable from the CMS. The consent text, section labels, contact card details and opening hours
+                    can be updated here.
                   </p>
                 </div>
               </div>

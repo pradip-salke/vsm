@@ -28,6 +28,7 @@ export type GeneralEnquiryItem = {
   city: string | null;
   message: string | null;
   source: string | null;
+  urgentCall: boolean;
   status: EnquiryStatus;
   submittedAt: string;
 };
@@ -93,6 +94,7 @@ export const enquiriesService = {
     city?: string | null;
     message?: string | null;
     source?: string | null;
+    urgentCall?: boolean;
   }) {
     return prisma.enquiry.create({
       data: {
@@ -104,6 +106,7 @@ export const enquiriesService = {
         city: input.city ? input.city.trim() : null,
         message: input.message ? input.message.trim() : null,
         source: input.source ?? 'website-enquire-now',
+        urgentCall: input.urgentCall === true,
         consent: true,
         consentVersion: 'v1',
         consentedAt: new Date(),
@@ -360,6 +363,7 @@ export const enquiriesService = {
       city: row.city,
       message: row.message,
       source: row.source,
+      urgentCall: row.urgentCall,
       status: row.status,
       submittedAt: row.submittedAt.toISOString(),
     }));

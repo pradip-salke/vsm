@@ -20,7 +20,32 @@ export type FacultyMember = {
   image: ImageAsset;
   details: { label: string; value: string }[];
   profileHtml?: string;
+  /** Faculty page group; profiles without one are listed as Full-time. */
+  facultyType?: 'full-time' | 'visiting';
+  company?: string;
+  subject?: string;
 };
+
+const decode = (text: string) => text.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+
+/** "Label : value" rows from the rich-text Profile details, e.g. "<p><b>Specialisation</b> : Finance</p>". */
+const profileRows = (html = '') => html
+  .split(/<\/(?:p|div|li)>|<br\s*\/?>/i)
+  .map((row) => decode(row.replace(/<[^>]*>/g, ' ')))
+  .map((row) => row.match(/^([^:]{2,60}?)\s*:\s*(.+)$/))
+  .filter((match): match is RegExpMatchArray => Boolean(match))
+  .map((match) => ({ label: match[1]!.trim(), value: match[2]!.trim() }));
+
+const detailValue = (member: FacultyMember, ...labels: string[]) => {
+  const wanted = labels.map((label) => label.toLowerCase());
+  const rows = [...(member.details ?? []), ...profileRows(member.profileHtml)];
+  return rows.find((row) => wanted.includes(row.label.trim().toLowerCase()) && row.value.trim())?.value.trim() ?? '';
+};
+
+export const facultyDesignation = (member: FacultyMember) => member.role?.trim() || detailValue(member, 'Designation', 'Position Held', 'Position');
+/** Company and subject from the CMS fields, falling back to the older profile details. */
+export const facultyCompany = (member: FacultyMember) => member.company?.trim() || detailValue(member, 'Last Company Name', 'Current Company', 'Company');
+export const facultySubject = (member: FacultyMember) => member.subject?.trim() || detailValue(member, 'Subject', 'Specialisation', 'Specialization') || member.shortRole?.trim() || '';
 
 export const faculty: FacultyMember[] = [
   {

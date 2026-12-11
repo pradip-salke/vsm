@@ -78,11 +78,18 @@ export const homeDocuments: Record<string, unknown> = {
 };
 
 // Validate against the imported content structure; unknown fields cannot be persisted.
+/** Faculty Slider extras (optional so older saved profiles stay valid): Full-time / Visiting group, company and subject. */
+const FACULTY_EXTRA_FIELDS = {
+  facultyType: z.enum(['full-time', 'visiting']).optional(),
+  company: z.string().max(500).optional(),
+  subject: z.string().max(500).optional(),
+};
+
 function contentSchema(value: unknown, key = '', parent = ''): z.ZodType {
   if (Array.isArray(value)) return z.array(contentSchema(value[0], '', key)).max(100);
   if (typeof value === 'boolean') return z.boolean();
   if (typeof value === 'number') return z.number().finite().min(0).max(20000);
-  if (value && typeof value === 'object') return z.object({ ...Object.fromEntries(Object.entries(value).map(([k, v]) => [k, contentSchema(v, k, key)])), ...(parent === 'items' ? { pages: z.array(z.string().max(200)).max(8).optional(), profileHtml: z.string().max(30000).optional() } : {}) }).strict();
+  if (value && typeof value === 'object') return z.object({ ...Object.fromEntries(Object.entries(value).map(([k, v]) => [k, contentSchema(v, k, key)])), ...(parent === 'items' ? { pages: z.array(z.string().max(200)).max(8).optional(), profileHtml: z.string().max(30000).optional(), ...FACULTY_EXTRA_FIELDS } : {}) }).strict();
   let result: z.ZodType = z.string().max(30000);
   if (key === 'videoLink' || (/href|src|icon$/i.test(key) && key !== 'videoLink')) {
     result = z.string().max(2048).refine(v => !v || /^(\/(?!\/)|#|https:\/\/|http:\/\/|tel:\+?[\d -]+$)/.test(v) && !/[\\\u0000-\u001f]/.test(v), 'Use a site path, HTTP(S) URL or telephone link');
@@ -98,6 +105,8 @@ export async function readHomeDocument(key: string) {
   const row = await prisma.websiteSetting.findUnique({ where: { key: `home.${key}` } });
   let content = row?.value ?? homeDocuments[key];
   if (key === 'program') content = { ...homeDefaults.program, ...(content as object) };
+  if (key === 'enquiry') content = withEnquiryDefaults(content);
+  if (key === 'marquee') content = withMarqueeImages(content);
   if (key === 'master-hero') {
     const actions = await prisma.websiteSetting.findUnique({ where: { key: 'home.hero' } });
     content = normalizeHero(content, (actions?.value ?? homeDefaults.hero) as typeof homeDefaults.hero);
@@ -123,7 +132,7 @@ export async function readHome() {
       if (key === 'master-testimonials') masterValue = normalizeTestimonialsMaster(masterValue) as typeof masters.testimonials;
       Object.assign(masters, { [key.slice(7)]: masterValue });
     } else if (key in sections) {
-      Object.assign(sections, { [key]: key === 'program' ? { ...homeDefaults.program, ...(row.value as object) } : row.value });
+      Object.assign(sections, { [key]: key === 'program' ? { ...homeDefaults.program, ...(row.value as object) } : key === 'marquee' ? withMarqueeImages(row.value) : row.value });
       if (key === 'faq') hasFaqRecord = true;
     }
   }
@@ -239,12 +248,22 @@ export async function updateHomeBulk(input: unknown, actorId: number, requestId?
   });
 }
 
+// Marquee items saved before images were supported have no imageSrc; give them an empty one so they still validate.
+const withMarqueeImages = (value: unknown) => {
+  const items = (value as { items?: unknown })?.items;
+  if (!Array.isArray(items)) return value;
+  return { ...(value as object), items: items.map(item => (item && typeof item === 'object' ? { imageSrc: '', ...(item as object) } : item)) };
+};
+
+// Fields added to the Enquire Now settings later (e.g. consentText) are filled from the defaults for older saved rows.
+const withEnquiryDefaults = (value: unknown) => ({ ...homeDefaults.enquiry, ...(value && typeof value === 'object' && !Array.isArray(value) ? value as object : {}) });
+
 export async function readGlobalSettings() {
   const row = await prisma.websiteSetting.findUnique({ where: { key: 'global.enquiry' } });
   if (row) {
     return {
       enquiry: {
-        content: row.value,
+        content: withEnquiryDefaults(row.value),
         updatedAt: row.updatedAt.toISOString(),
       },
     };
@@ -252,7 +271,7 @@ export async function readGlobalSettings() {
   const homeRow = await prisma.websiteSetting.findUnique({ where: { key: 'home.enquiry' } });
   return {
     enquiry: {
-      content: homeRow?.value ?? homeDefaults.enquiry,
+      content: withEnquiryDefaults(homeRow?.value),
       updatedAt: homeRow?.updatedAt.toISOString() ?? null,
     },
   };
@@ -305,7 +324,7 @@ export async function updateGlobalSettings(input: unknown, actorId: number, requ
 
 export async function readPublicGlobalSettings() {
   const row = await prisma.websiteSetting.findUnique({ where: { key: 'global.enquiry', isPublic: true } });
-  if (row) return { enquiry: row.value };
+  if (row) return { enquiry: withEnquiryDefaults(row.value) };
   const homeRow = await prisma.websiteSetting.findUnique({ where: { key: 'home.enquiry', isPublic: true } });
-  return { enquiry: homeRow?.value ?? homeDefaults.enquiry };
+  return { enquiry: withEnquiryDefaults(homeRow?.value) };
 }

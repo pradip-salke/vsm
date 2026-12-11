@@ -10,12 +10,15 @@ import { Recruiters } from '@/components/sections/Recruiters';
 import { Testimonials } from '@/components/sections/Testimonials';
 import { WhyChoose } from '@/components/sections/WhyChoose';
 import { AboutSection } from '@/features/home/AboutSection';
+import { AchievementsSection, type AchievementPhoto } from '@/features/home/AchievementsSection';
+import { getEventsPageContent } from '@/lib/cms-content';
 import { CtaBanner } from '@/features/home/CtaBanner';
 import { PgdmProgram } from '@/features/home/PgdmProgram';
 import { Specialisations } from '@/features/home/Specialisations';
 import { StatsBar } from '@/features/home/StatsBar';
 import styles from './page.module.css';
 import { getHomeContent } from '@/lib/home-content';
+import { getVisitingFacultyHeading } from '@/lib/faculty-content';
 import { withSeo } from '@/lib/seo';
 import { eventGalleryAlbums } from '@/content/events';
 import { getTestimonialMasters } from '@/lib/testimonial-masters';
@@ -37,6 +40,9 @@ export default async function HomePage() {
   const testimonialMasters = await getTestimonialMasters('home', masters.testimonials.items);
   const visibility = await getSliderVisibility('home');
   const commonSlides = await getCommonSlides('home');
+  const achievementsPage = await getEventsPageContent('achievements');
+  const visitingFacultyHeading = await getVisitingFacultyHeading();
+  const achievementPhotos = ((achievementsPage?.masters.photos as { items?: AchievementPhoto[] } | undefined)?.items ?? []).filter(photo => photo.enabled !== false && photo.src).slice(0, 4);
   const enabled = <T extends { enabled: boolean }>(items: T[]) => items.filter(item => item.enabled);
   return (
     <div className={styles.homePage}>
@@ -53,9 +59,10 @@ export default async function HomePage() {
       />
       <StatsBar items={content.stats.items} />
       <AboutSection content={content.about} />
+      {achievementPhotos.length > 0 && <AchievementsSection content={content.achievements} photos={achievementPhotos} />}
       <Marquee items={content.marquee.items} />
       <PgdmProgram content={content.program} />
-      {(visibility.faculty || Boolean(commonSlides?.faculty.length)) && <FacultySection items={commonSlides?.faculty ?? enabled(masters.faculty.items)} heading={content.faculty} />}
+      {(visibility.faculty || Boolean(commonSlides?.faculty.length)) && <FacultySection items={commonSlides?.faculty ?? enabled(masters.faculty.items)} heading={content.faculty} visitingHeading={visitingFacultyHeading} />}
       <WhyChoose image={content.why.image} items={content.why.items} heading={content.why} />
       <Specialisations content={content.specialisations} />
       {(visibility.recruiters || Boolean(commonSlides?.recruiters.length)) && <Recruiters home items={commonSlides?.recruiters ?? enabled(masters.recruiters.items)} title={content.recruiters.title} />}

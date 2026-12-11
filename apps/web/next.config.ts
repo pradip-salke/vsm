@@ -41,6 +41,9 @@ const config: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 7,
     remotePatterns: [
       { protocol: 'https', hostname: 'vsmedu.com', pathname: '/wp-content/uploads/**' },
+      // Thumbnails for YouTube videos added in the CMS (see lib/video-url.ts).
+      { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
+      { protocol: 'https', hostname: 'img.youtube.com', pathname: '/vi/**' },
     ],
   },
   async headers() {

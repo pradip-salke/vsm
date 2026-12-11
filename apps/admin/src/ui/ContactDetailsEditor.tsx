@@ -86,9 +86,9 @@ export function ContactDetailsEditor({ canEdit }: { canEdit: boolean }) {
               <p className="seo-card-desc">Edit the address, map link, opening hours and phone numbers for each location. Selecting a location in the Contact menu shows its details in the Enquire Now box and the footer of the Contact page. Leave hours or phone numbers empty to show the general ones.</p>
               <div className="seo-two-col">
                 {([
-                  ['andheri', 'Andheri'],
-                  ['borivali', 'Borivali'],
-                  ['ghatkopar', 'Ghatkopar'],
+                  ['andheri', 'Andheri – Campus'],
+                  ['borivali', 'Borivali – Branch Office'],
+                  ['ghatkopar', 'Ghatkopar – Branch Office'],
                 ] as const).map(([key, label]) => (
                   <div key={key} className="seo-field">
                     <Field label={`${label} address`} htmlFor={`contact-location-${key}`}>

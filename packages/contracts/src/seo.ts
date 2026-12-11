@@ -151,6 +151,7 @@ export const seoStaticPages: SeoPageEntry[] = [
   main('/events/achievements/', 'Achievements'),
   main('/list-of-speakers/', 'List of Speakers'),
   main('/videos-of-speakers/', 'Videos of Speakers'),
+  main('/events/student-bytes/', '1st Year Student Bytes'),
   main('/blogs/', 'Blogs'),
   main('/career/', 'Career'),
   main('/contact-us/', 'Contact Us'),

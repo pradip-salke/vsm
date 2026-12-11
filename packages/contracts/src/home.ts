@@ -37,27 +37,44 @@ export const homeDefaults = {
     "buttonText": "Explore now",
     "buttonHref": "/about-us/about-vsm-mba-pgdm-colleges-in-mumbai/"
   },
+  "achievements": {
+    "title": "Our Achievements",
+    "eyebrow": "Recognition & Awards",
+    "description": "Celebrating the awards and recognition earned by Valia School of Management for excellence in management education.",
+    "buttonText": "View All Achievements",
+    "buttonHref": "/events/achievements/"
+  },
   "marquee": {
     "items": [
       {
+        "text": "Valia School of Management",
+        "highlight": false,
+        "imageSrc": "/images/brand/vsm-emblem.png"
+      },
+      {
         "text": "Discover",
-        "highlight": false
+        "highlight": false,
+        "imageSrc": ""
       },
       {
         "text": "Learn",
-        "highlight": true
+        "highlight": true,
+        "imageSrc": ""
       },
       {
         "text": "Lead",
-        "highlight": false
+        "highlight": false,
+        "imageSrc": ""
       },
       {
         "text": "Innovate",
-        "highlight": true
+        "highlight": true,
+        "imageSrc": ""
       },
       {
         "text": "Grow",
-        "highlight": false
+        "highlight": false,
+        "imageSrc": ""
       }
     ]
   },
@@ -240,6 +257,7 @@ export const homeDefaults = {
     "contactLabel": "Contact",
     "openTimeLabel": "Open Time",
     "socialLabel": "Stay Connected",
+    "consentText": "I agree to receive information regarding my submitted application by signing up with Valia School of Management via Email, SMS and WhatsApp.*",
     "addressTitle": "Valia School of Management",
     "address": "5th Floor, Valia College Building, Cosmopolitan Education Society Road, Andheri & D. N. Nagar Metro Station, Andheri (West), Mumbai – 400 053.",
     "openTime": [
@@ -748,6 +766,7 @@ export const homeLabels = {
   "hero": "Hero banner",
   "stats": "Programme at a glance",
   "about": "About Us",
+  "achievements": "Achievements",
   "marquee": "Discover / Learn marquee (both occurrences)",
   "program": "Our PGDM Program",
   "faculty": "PGDM Faculty",

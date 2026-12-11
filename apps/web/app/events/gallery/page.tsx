@@ -9,7 +9,7 @@ import { withSeo } from '@/lib/seo';
 import { cmsString, getEventsPageContent } from '@/lib/cms-content';
 import { getGalleryAlbums } from '@/lib/gallery-content';
 
-const metadata: Metadata = { title: 'Photo Gallery | Valia School of Management', description: 'Browse events and student experiences at Valia School of Management.', alternates: { canonical: '/events/gallery/' } };
+const metadata: Metadata = { title: { absolute: 'Photo Gallery | Valia School of Management' }, description: 'Browse events and student experiences at Valia School of Management.', alternates: { canonical: '/events/gallery/' } };
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeo('/events/gallery/', metadata);
@@ -23,7 +23,7 @@ export default async function EventGalleryPage({ searchParams }: { searchParams:
   const { page, pageCount, items } = await paginate(albums, searchParams, 12);
   return <EventsShell title="Photo Gallery" active="Photo Gallery" cms={cms}><section id="events-list" className={`container ${styles.section}`}>
     <header className={styles.heading}><h2>{cmsString(intro?.title, 'Event Gallery')}</h2><p>{cmsString(intro?.description, "Navigating Today's Business World with Tomorrow's Leaders")}</p></header>
-    <GalleryImages items={items} />
+    <div className={styles.photoGallery}><GalleryImages items={items} /></div>
     <EventsPagination page={page} pageCount={pageCount} basePath="/events/gallery/" label="Gallery pages" />
   </section></EventsShell>;
 }

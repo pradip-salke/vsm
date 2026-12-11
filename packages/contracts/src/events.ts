@@ -20,6 +20,8 @@ const allPageLinks = [
   { label: 'Photo Gallery', href: '/events/gallery/' },
   { label: 'Achievements', href: '/events/achievements/' },
   { label: 'Speaker Bytes', href: '/videos-of-speakers/' },
+  { label: '1st Year Student Bytes', href: '/events/student-bytes/' },
+  { label: 'VSM Warriors', href: '/events/vsm-warriors/' },
 ];
 
 const pageNav = (withoutEvents = false) => ({
@@ -159,6 +161,37 @@ export const eventsPages = {
       intro: 'Award heading and description above the photos. Photos are managed in Achievement Photos.',
     },
   },
+  'vsm-warriors': {
+    path: '/events/vsm-warriors/',
+    navTitle: 'VSM Warriors',
+    sections: {
+      hero: breadcrumb('VSM Warriors'),
+      'page-nav': pageNav(),
+      intro: {
+        title: 'VSM Warriors',
+        description: 'Meet the VSM Warriors: Valia School of Management students who brought home the win.',
+      },
+    },
+    masters: {
+      hero: { items: [bannerSlide('VSM Warriors')] },
+      // Sample cards (placeholder photo) until the verified student photos are added in the admin.
+      photos: {
+        items: [
+          { name: 'Karan Laxminarayan Pandey', team: 'Winners – NEXUS', src: '/images/faculty-placeholder.webp', alt: 'Karan Laxminarayan Pandey', width: 406, height: 413, enabled: true },
+          { name: 'Dhruv Chandrakant Vaydande', team: 'Winners – NEXUS', src: '/images/faculty-placeholder.webp', alt: 'Dhruv Chandrakant Vaydande', width: 406, height: 413, enabled: true },
+          { name: 'Moh Faiz Shaikh', team: 'Winners – NEXUS', src: '/images/faculty-placeholder.webp', alt: 'Moh Faiz Shaikh', width: 406, height: 413, enabled: true },
+        ] as (EventsPhotoItem & { name: string; team: string })[],
+      },
+    },
+    masterLabels: { hero: 'Page Banner', photos: 'VSM Warriors Cards' },
+    masterSections: { photos: 'intro' },
+    labels: { hero: HERO_LABEL, 'page-nav': NAV_LABEL, intro: 'VSM Warriors Heading' },
+    subtitles: {
+      hero: HERO_SUBTITLE_TEXT,
+      'page-nav': NAV_SUBTITLE,
+      intro: 'Heading and description above the cards. Each card (student photo, name and team) is managed in VSM Warriors Cards.',
+    },
+  },
   'list-of-speakers': {
     path: '/list-of-speakers/',
     navTitle: 'Guest Speakers',
@@ -232,6 +265,33 @@ export const eventsPages = {
       hero: HERO_SUBTITLE_TEXT,
       'page-nav': NAV_SUBTITLE,
       intro: 'Heading and description above the video cards. Videos are managed in Speaker Videos.',
+    },
+  },
+  'student-bytes': {
+    path: '/events/student-bytes/',
+    navTitle: '1st Year Student Bytes',
+    sections: {
+      hero: breadcrumb('1st Year Student Bytes'),
+      'page-nav': pageNav(),
+      intro: {
+        title: '1st Year Student Bytes',
+        description: 'Hear from our first-year PGDM students about their experiences, learning and campus life at Valia School of Management.',
+      },
+    },
+    masters: {
+      hero: { items: [bannerSlide('1st Year Student Bytes')] },
+      videos: {
+        // Sample row (hidden on the website) that shows the admin the fields; add real student videos in the admin.
+        items: [{ title: 'Student name', role: 'PGDM 1st Year', videoUrl: '', enabled: false }] as EventsVideoItem[],
+      },
+    },
+    masterLabels: { hero: 'Page Banner', videos: 'Student Videos' },
+    masterSections: { videos: 'intro' },
+    labels: { hero: HERO_LABEL, 'page-nav': NAV_LABEL, intro: 'Student Videos Heading' },
+    subtitles: {
+      hero: HERO_SUBTITLE_TEXT,
+      'page-nav': NAV_SUBTITLE,
+      intro: 'Heading and description above the video cards. Videos are managed in Student Videos.',
     },
   },
 } satisfies Record<

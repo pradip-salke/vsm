@@ -15,6 +15,7 @@ type Document = { content: Value; updatedAt: string | null };
 const HOME_SECTIONS_SEQUENCE = [
   'stats',
   'about',
+  'achievements',
   'marquee',
   'program',
   'faculty',
@@ -30,6 +31,7 @@ type HomeSectionKey = (typeof HOME_SECTIONS_SEQUENCE)[number];
 const sectionTitles: Record<HomeSectionKey, string> = {
   stats: 'Programme at a Glance',
   about: 'About Us',
+  achievements: 'Achievements',
   marquee: 'Discover / Learn Marquee',
   program: 'Our PGDM Program',
   faculty: 'Meet Our Industry-Oriented PGDM Faculty',
@@ -42,7 +44,8 @@ const sectionTitles: Record<HomeSectionKey, string> = {
 const sectionSubtitles: Record<HomeSectionKey, string> = {
   stats: 'Key metrics, course fees, corporate network, and placement support statistics.',
   about: 'Introductory overview paragraph, mission statement, and explore button.',
-  marquee: 'Animated ticker text displayed twice across the homepage.',
+  achievements: 'Heading, description and button shown under About Us. The photos are the active ones in Events → Achievements → Achievement Photos (first 4 shown); the section is hidden when there are none.',
+  marquee: 'Animated ticker shown twice across the homepage. Each item is a word, or an image such as the VSM logo (the text then becomes its alt text).',
   program: 'Video poster image, AICTE accreditation details, and program highlights.',
   faculty: 'Faculty section title, subtitle, and intro narrative. Slide items managed in Faculty Slider Master.',
   why: 'Why Choose VSM features, icons, immersion overview, and campus highlights.',
@@ -54,6 +57,7 @@ const sectionSubtitles: Record<HomeSectionKey, string> = {
 const sectionPills: Record<HomeSectionKey, string> = {
   stats: 'Home Page Section: #glance',
   about: 'Home Page Section: #about-us',
+  achievements: 'Home Page Section: #achievements',
   marquee: 'Home Page Section: #marquee',
   program: 'Home Page Section: #pgdm-program',
   faculty: 'Home Page Section: #faculty',
@@ -63,24 +67,28 @@ const sectionPills: Record<HomeSectionKey, string> = {
   cta: 'Home Page Section: #apply-now',
 };
 
-type MarqueeItem = { text: string; highlight: boolean };
+type MarqueeItem = { text: string; highlight: boolean; imageSrc?: string };
+type UploadedImage = { src: string; alt: string; width: number; height: number };
 
 function MarqueeEditor({
   value,
   onChange,
   canEdit,
   busy,
+  upload,
 }: {
   value: { items?: MarqueeItem[] };
   onChange: (value: { items: MarqueeItem[] }) => void;
   canEdit: boolean;
   busy: boolean;
+  upload: (file: File) => Promise<UploadedImage>;
 }) {
   const allowAdd = useWebsiteAction('add');
   const allowDelete = useWebsiteAction('delete');
-  const items = value?.items ?? [];
+  // Every item carries imageSrc ('' = a text item) so the saved list always matches the content schema.
+  const items = (value?.items ?? []).map((item) => ({ ...item, imageSrc: item.imageSrc ?? '' }));
 
-  function updateItem(index: number, field: 'text' | 'highlight', val: string | boolean) {
+  function updateItem(index: number, field: 'text' | 'highlight' | 'imageSrc', val: string | boolean) {
     const next = items.map((item, i) => (i === index ? { ...item, [field]: val } : item));
     onChange({ items: next });
   }
@@ -90,7 +98,7 @@ function MarqueeEditor({
   }
 
   function addItem() {
-    onChange({ items: [...items, { text: '', highlight: false }] });
+    onChange({ items: [...items, { text: '', highlight: false, imageSrc: '' }] });
   }
 
   return (
@@ -98,10 +106,25 @@ function MarqueeEditor({
       <div className="cms-marquee-rows">
         {items.map((item, index) => (
           <div className="cms-marquee-row" key={index}>
+            <div className="cms-marquee-image">
+              <ImageUploadField
+                value={item.imageSrc}
+                readOnly={!canEdit || busy}
+                upload={upload}
+                placeholder="Add image"
+                onChange={(src) => updateItem(index, 'imageSrc', src)}
+              />
+              {item.imageSrc && (
+                <button type="button" className="cms-marquee-image-remove" disabled={!canEdit || busy} onClick={() => updateItem(index, 'imageSrc', '')}>
+                  Remove image
+                </button>
+              )}
+            </div>
             <input
               type="text"
               className="cms-marquee-input"
-              placeholder="e.g. Discover, Learn, Innovate, Lead…"
+              aria-label={item.imageSrc ? 'Image description (alt text)' : 'Marquee text'}
+              placeholder={item.imageSrc ? 'Image description, e.g. Valia School of Management logo' : 'e.g. Discover, Learn, Innovate, Lead…'}
               value={item.text ?? ''}
               disabled={!canEdit || busy}
               onChange={(e) => updateItem(index, 'text', e.target.value)}
@@ -110,7 +133,7 @@ function MarqueeEditor({
               <input
                 type="checkbox"
                 checked={Boolean(item.highlight)}
-                disabled={!canEdit || busy}
+                disabled={!canEdit || busy || Boolean(item.imageSrc)}
                 onChange={(e) => updateItem(index, 'highlight', e.target.checked)}
               />
               <span>Highlight in Cyan</span>
@@ -631,7 +654,8 @@ export function HomeEditor({
                       value={doc.content as { items?: MarqueeItem[] }}
                       onChange={(next) => handleSectionChange(key, next as unknown as Value)}
                       canEdit={canEdit && allowEdit}
-                      busy={busy}
+                      busy={busy || uploads > 0}
+                      upload={upload}
                     />
                   ) : key === 'stats' ? (
                     <StatsItemsEditor

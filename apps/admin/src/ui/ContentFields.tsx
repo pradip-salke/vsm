@@ -1,10 +1,11 @@
 import { SectionNavigationFields } from './SectionNavigationFields';
-import { useState, useRef, useEffect, type CSSProperties } from 'react';
+import { useState, useRef, useEffect, useId, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
 import { RichSubtitle } from './RichSubtitle';
 import { MediaField } from './MediaField';
 import { useWebsiteAction } from './roleActions';
+import { api } from '../lib/api';
 
 export type Value = string | number | boolean | Value[] | { [key: string]: Value };
 
@@ -47,6 +48,7 @@ const labels: Record<string, string> = {
   organisations: 'Other Companies Worked With',
   academic: 'Academic Assignments',
   linkText: 'Link Text',
+  team: 'Team / Event',
   images: 'Album Photos (lightbox slideshow)',
   videoUrl: 'YouTube URL or embed link (or video file URL)',
   bio: 'Profile Description',
@@ -70,6 +72,8 @@ const labels: Record<string, string> = {
   avatar: 'Profile Photo',
   batch: 'Academic Batch',
   phones: 'Contact Phone Numbers',
+  urgentLabel: '"Kindly call, urgent" checkbox text',
+  phone: 'Phone Number',
   addressLabel: 'Address Heading',
   contactLabel: 'Contact Heading',
   openTimeLabel: 'Opening Hours Heading',
@@ -825,6 +829,26 @@ export function Field({
   const allowDelete = useWebsiteAction('delete');
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
+  const fieldId = useId();
+
+  /** Brochure button link: upload a PDF and use its address as the link. */
+  async function uploadPdf(file?: File) {
+    if (!file) return;
+    if (file.type !== 'application/pdf' || file.size > 20 * 1024 * 1024) { setError('Choose a PDF file of up to 20 MB'); return; }
+    setUploading(true);
+    setError('');
+    try {
+      const { data } = await api<{ data: { src: string } }>('/admin/about/eoa-report/file', {
+        method: 'POST', body: file,
+        headers: { 'Content-Type': 'application/pdf', 'X-File-Name': encodeURIComponent(file.name) },
+      });
+      onChange(data.src);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'PDF upload failed');
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function upload(file?: File) {
     if (!file) return;
@@ -1386,6 +1410,35 @@ export function Field({
     /Text$/.test(name);
   const size = longText || plainLongText ? 'long' : compact ? 'short' : link ? 'link' : 'standard';
   const isRequired = ['title', 'name', 'question'].includes(name);
+
+  // Brochure Button Link: link box plus a PDF upload card (same look as the other PDF uploads).
+  if (name === 'brochureHref') {
+    const href = String(value ?? '');
+    const isPdf = /\.pdf($|[?#])/i.test(href) || href.startsWith('/cms-media/');
+    const viewHref = href.startsWith('/') ? `${import.meta.env.VITE_WEB_BASE_URL ?? 'http://localhost:3000'}${href}` : href;
+    return (
+      <div data-crop-key={name} className="cms-field cms-field--long cms-report-upload cms-brochure-field">
+        <label className="cms-field-label" htmlFor={fieldId}>{caption ?? label(name)}</label>
+        <div className="cms-report-upload-card">
+          <span className="cms-report-upload-icon" aria-hidden="true">PDF</span>
+          <div className="cms-report-upload-details">
+            <strong>{isPdf ? decodeURIComponent(href.split('/').pop() || 'Brochure PDF') : 'No PDF uploaded'}</strong>
+            <small>{isPdf ? 'Opens in a new tab on the website.' : 'PDF file, up to 20 MB. Until one is uploaded the button uses the link below.'}</small>
+            <label className={`cms-report-upload-button${readOnly || uploading ? ' is-disabled' : ''}`}>
+              {uploading ? 'Uploading…' : isPdf ? 'Replace PDF' : 'Upload PDF'}
+              <input className="cms-visually-hidden" type="file" accept="application/pdf,.pdf" disabled={readOnly || uploading} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void uploadPdf(file); }} />
+            </label>
+          </div>
+          {isPdf && <a className="cms-report-upload-view" href={viewHref} target="_blank" rel="noopener noreferrer">View PDF ↗</a>}
+        </div>
+        <div className="cms-brochure-link">
+          <span>Or link to</span>
+          <input id={fieldId} placeholder="#enquire-now, /page-path or https://…" disabled={readOnly} value={href} onChange={(event) => onChange(event.target.value)} />
+        </div>
+        {error ? <small role="alert" className="cms-error">{error}</small> : <small className="cms-report-upload-hint">Use #enquire-now to send visitors to the enquiry form. Save the page to publish changes.</small>}
+      </div>
+    );
+  }
 
   return (
     <label

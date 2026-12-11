@@ -832,3 +832,7 @@
   .cms-enquiries-view .cms-pagination-nav { max-width: 100%; flex-wrap: wrap; }
 }
 
+
+/* "Kindly call, urgent" ticked on the For Recruiters form */
+.cms-urgent-badge { display: inline-block; margin-left: .5rem; padding: .1rem .5rem; border-radius: 999px; background: #fde8e8; color: #b42318; font-size: .75rem; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.cms-detail-item .cms-urgent-badge { margin-left: 0; }

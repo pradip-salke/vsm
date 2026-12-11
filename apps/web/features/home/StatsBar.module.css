@@ -7,11 +7,13 @@
 .grid {
   position: relative;
   display: grid;
-  grid-template-columns: 338fr 425fr 463fr 439fr;
+  /* Equal columns so every description gets the same room; dividers sit between them. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   width: min(120rem, 100vw);
   max-width: 120rem;
   margin-inline: auto;
-  height: 18.75vw;
+  /* Figma height as a minimum: longer CMS descriptions grow the band instead of spilling out of it. */
+  min-height: 18.75vw;
   margin-block: 0;
   padding-block: 2.604167vw;
   padding-left: calc(var(--page-gutter) + 1.458333vw);
@@ -24,19 +26,21 @@
   min-width: 0;
   flex-direction: column;
   margin-top: 1.145833vw;
-  padding-left: 2.552083vw;
+  padding-inline: 2.552083vw 1.5vw;
 }
 
 .item:first-child {
   padding-left: 0;
 }
 
-.divider {
+/* Divider runs the full height of the tallest column, whatever the description length. */
+.item + .item::before {
+  content: '';
   position: absolute;
   top: -1.145833vw;
+  bottom: 0;
   left: 0;
-  transform: scale(clamp(0.5, calc(100vw / 1920px), 1));
-  transform-origin: top left;
+  border-left: 1px solid rgb(255 255 255 / 90%);
   pointer-events: none;
 }
 
@@ -61,7 +65,6 @@
 }
 
 .description {
-  width: 15.052083vw;
   max-width: 100%;
   margin: 1.145833vw 0 0;
   color: var(--color-text-inverse-muted);
@@ -80,16 +83,16 @@
 
   .item {
     margin-top: 0;
-    padding-left: 0;
+    padding-inline: 0;
+  }
+
+  .item + .item::before {
+    display: none;
   }
 
   .item:nth-child(even) {
     padding-left: var(--space-5);
     border-left: var(--border-width) solid rgb(255 255 255 / 60%);
-  }
-
-  .divider {
-    display: none;
   }
 
   .description {

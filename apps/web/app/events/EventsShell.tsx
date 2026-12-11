@@ -13,14 +13,23 @@ export const eventPages = [
   { label: 'Photo Gallery', href: '/events/gallery/' },
   { label: 'Achievements', href: '/events/achievements/' },
   { label: 'Speaker Bytes', href: '/videos-of-speakers/' },
+  { label: '1st Year Student Bytes', href: '/events/student-bytes/' },
+  { label: 'VSM Warriors', href: '/events/vsm-warriors/' },
 ];
+
+/** Pages added after the link lists already saved in the CMS: added to a saved list that lacks them. */
+const NEWER_PAGES = ['1st Year Student Bytes', 'VSM Warriors'];
+
+const sameHref = (a: string, b: string) => a.replace(/\/$/, '') === b.replace(/\/$/, '');
 
 export function EventsShell({ title, active, children, cms }: { title: string; active: string; children: ReactNode; cms?: CmsPageData | null }) {
   const heroMaster = cms?.masters.hero as { items?: (Record<string, unknown>)[] } | undefined;
   const slide = { ...academicsHero, ...(heroMaster?.items?.[0] ?? {}), title, subtitle: "Navigating Today's Business World with Tomorrow's Leaders" };
   const navSection = cms?.sections['page-nav'] as { links?: unknown } | undefined;
   const cmsLinks = navSection?.links;
-  const pages = (Array.isArray(cmsLinks) ? cmsLinks.filter((item): item is { label: string; href: string } => !!item && typeof item === 'object' && typeof (item as {label?: unknown}).label === 'string' && typeof (item as {href?: unknown}).href === 'string') : eventPages)
+  const savedLinks = Array.isArray(cmsLinks) ? cmsLinks.filter((item): item is { label: string; href: string } => !!item && typeof item === 'object' && typeof (item as {label?: unknown}).label === 'string' && typeof (item as {href?: unknown}).href === 'string') : eventPages;
+  const missing = eventPages.filter((page) => NEWER_PAGES.includes(page.label) && !savedLinks.some((link) => sameHref(link.href, page.href)));
+  const pages = [...savedLinks, ...missing]
     .map((page) => {
       const knownPage = eventPages.find((item) => item.href.replace(/\/$/, '') === page.href.replace(/\/$/, ''));
       return knownPage ? { ...page, label: knownPage.label } : page;
@@ -38,7 +47,7 @@ export function EventsShell({ title, active, children, cms }: { title: string; a
       <Button href="mailto:admissions@vsmedu.in">Enquire now</Button>
     </>} breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Events', href: '/events/' }, ...(title === 'Events' ? [] : [{ label: title }])]} />
     <nav className={styles.nav} aria-label="Event pages"><ul role="list" className={`container ${styles.navList}`}>
-      {pages.filter((page) => !(page.label === 'Events' && ['Photo Gallery', 'Achievements', 'Guest Speakers', 'Speaker Bytes'].includes(active))).map((page) => <li key={page.href}><Link href={page.href} aria-current={active === page.label ? 'page' : undefined}>{page.label}</Link></li>)}
+      {pages.filter((page) => !(page.label === 'Events' && ['Photo Gallery', 'Achievements', 'Guest Speakers', 'Speaker Bytes', '1st Year Student Bytes', 'VSM Warriors'].includes(active))).map((page) => <li key={page.href}><Link href={page.href} aria-current={active === page.label ? 'page' : undefined}>{page.label}</Link></li>)}
     </ul></nav>
     <main id="main" className={styles.main}>{children}</main>
   </>;

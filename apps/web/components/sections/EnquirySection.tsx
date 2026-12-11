@@ -10,6 +10,9 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { EnquiryForm } from './EnquiryForm';
 import styles from './EnquirySection.module.css';
 import { useContactLocation } from '@/components/layout/ContactLocationProvider';
+import { usePathname } from 'next/navigation';
+
+const RECRUITER_PATH = /^\/connect-with-us\/?$/;
 
 export function EnquirySection({ socials = [] }: { socials?: FooterSocialLink[] }) {
   const contactLocation = useContactLocation();
@@ -17,6 +20,22 @@ export function EnquirySection({ socials = [] }: { socials?: FooterSocialLink[] 
   const branchPhones = branch?.phones.length ? branch.phones : null;
   const branchHours = branch?.hours.trim() ? branch.hours.trim() : '';
   const [content, setContent] = useState<HomeContent['enquiry']>(homeDefaults.enquiry);
+  // For Recruiters page only: the "Kindly call, urgent" checkbox, with its text from the CMS.
+  const isRecruiterPage = RECRUITER_PATH.test(usePathname() ?? '');
+  const [urgentLabel, setUrgentLabel] = useState('Kindly call, urgent');
+
+  useEffect(() => {
+    if (!isRecruiterPage) return;
+    const controller = new AbortController();
+    fetch('/api/v1/public/placements/connect-with-us', { cache: 'no-store', signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((result) => {
+        const label = result?.data?.sections?.['recruiter-contact']?.urgentLabel;
+        if (typeof label === 'string') setUrgentLabel(label.trim());
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [isRecruiterPage]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,7 +70,7 @@ export function EnquirySection({ socials = [] }: { socials?: FooterSocialLink[] 
         <div>
           <SectionHeading id="enquire-title" eyebrow={content.eyebrow} title={content.title} />
           <div className={styles.form}>
-            <EnquiryForm />
+            <EnquiryForm urgentLabel={isRecruiterPage && urgentLabel ? urgentLabel : undefined} consentText={content.consentText} />
           </div>
         </div>
 

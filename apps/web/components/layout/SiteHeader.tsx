@@ -17,7 +17,7 @@ function DesktopNavItem({ item, pathname }: { item: NavItem; pathname: string })
   const contactLocation = useContactLocation();
   const contactMenu = item.label === 'Contact';
   const matches = (href: string) => { const path = href.replace(/\/$/, ''); return path && (pathname === path || pathname.startsWith(`${path}/`)); };
-  const active = item.label === 'About Us' ? pathname.startsWith('/about-us/') : item.label === 'Academics' ? pathname.startsWith('/our-academics/') || pathname === '/faculty' || ['/committee', '/anti-ragging-policy', '/eoa-report'].includes(pathname) : item.label === 'Events' ? pathname.startsWith('/events') || ['/list-of-speakers', '/videos-of-speakers'].includes(pathname) : matches(item.href) || item.children?.some(child => matches(child.href));
+  const active = item.label === 'About Us' ? pathname.startsWith('/about-us/') : item.label === 'Academics' ? pathname.startsWith('/our-academics/') || pathname === '/faculty' || pathname.startsWith('/faculty/') || ['/committee', '/anti-ragging-policy', '/eoa-report'].includes(pathname) : item.label === 'Events' ? pathname.startsWith('/events') || ['/list-of-speakers', '/videos-of-speakers'].includes(pathname) : matches(item.href) || item.children?.some(child => matches(child.href));
   const [open, setOpen] = useState(false);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
@@ -61,11 +61,12 @@ function DesktopNavItem({ item, pathname }: { item: NavItem; pathname: string })
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           setOpen(false);
+          setOpenSubmenu(null);
           ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
         }
       }}
       onBlur={(event) => {
-        if (!ref.current?.contains(event.relatedTarget as Node)) setOpen(false);
+        if (!ref.current?.contains(event.relatedTarget as Node)) { setOpen(false); setOpenSubmenu(null); }
       }}
     >
       <Link className={styles.navLink} href={item.href} aria-current={active ? 'page' : undefined} onClick={() => { setOpen(false); setDismissed(true); }}>
@@ -96,19 +97,25 @@ function DesktopNavItem({ item, pathname }: { item: NavItem; pathname: string })
           </li>)}
         </>}
         {(item.children ?? []).map((child) => (
-          <li key={child.href + child.label} className={child.children ? styles.nestedItem : undefined}>
+          <li
+            key={child.href + child.label}
+            className={child.children ? styles.nestedItem : undefined}
+            // Hovering any row of the dropdown decides which submenu is open, so only one is ever shown.
+            onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpenSubmenu(child.children ? child.label : null); }}
+          >
             {child.children ? <>
               <button
                 type="button"
                 className={`${styles.dropdownLink} ${styles.submenuTrigger}`}
                 aria-expanded={openSubmenu === child.label}
-                onClick={() => setOpenSubmenu((current) => current === child.label ? null : child.label)}
+                // Mouse clicks keep the hovered submenu open; keyboard and touch toggle it.
+                onClick={(event) => setOpenSubmenu((current) => current === child.label && (event.detail === 0 || event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType !== 'mouse') ? null : child.label)}
               >
                 {child.label}<Icon src={icons.chevronDown} className={styles.submenuChevron} />
               </button>
               <ul className={`${styles.dropdown} ${styles.submenu}`} role="list">
                 {child.children.map((nested) => <li key={nested.href + nested.label}>
-                  <Link className={styles.dropdownLink} href={nested.href} onClick={() => { setOpen(false); setOpenSubmenu(null); setDismissed(true); }}>
+                  <Link className={styles.dropdownLink} href={nested.href} {...(nested.newTab ? { target: '_blank', rel: 'noopener noreferrer', prefetch: false } : {})} onClick={() => { setOpen(false); setOpenSubmenu(null); setDismissed(true); }}>
                     {nested.label}
                   </Link>
                 </li>)}
@@ -157,7 +164,7 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
                       <summary className={styles.drawerNestedLink} onClick={closeOpenDrawerSiblings}>{child.label}<Icon src={icons.chevronDown} className={styles.drawerChevron} /></summary>
                       <ul className={styles.drawerNestedSub} role="list">
                         {child.children.map((nested) => <li key={nested.href + nested.label}>
-                          <Link href={nested.href} onClick={onNavigate}>{nested.label}</Link>
+                          <Link href={nested.href} {...(nested.newTab ? { target: '_blank', rel: 'noopener noreferrer', prefetch: false } : {})} onClick={onNavigate}>{nested.label}</Link>
                         </li>)}
                       </ul>
                     </details> : <Link href={child.href} onClick={(event) => {
@@ -240,7 +247,9 @@ export function SiteHeader({ logoSrc, socials }: { logoSrc: string; socials?: Fo
             <Link href="/" className={styles.logo} aria-label="Valia School of Management home">
               <img src={logoSrc} alt="Valia School of Management" width={266} height={78} fetchPriority="high" />
             </Link>
+            <span className={styles.logoDivider} aria-hidden="true" />
             <Image className={styles.society} src="/images/brand/cosmopolitan-education-society.png" alt="Cosmopolitan Education Society" width={72} height={72} priority />
+            <span className={styles.logoDivider} aria-hidden="true" />
             <Image className={styles.years} src="/images/brand/65-years.png" alt="65 years" width={145} height={73} priority />
           </div>
 
@@ -253,8 +262,11 @@ export function SiteHeader({ logoSrc, socials }: { logoSrc: string; socials?: Fo
           </nav>
 
           <div className={styles.actions}>
-            <Image className={styles.harvard} src="/images/brand/harvard-publishing.webp" alt="Harvard Business Publishing Education" width={112} height={70} priority />
-            <Image className={styles.aicte} src="/images/brand/aicte.webp" alt="AICTE approved" width={92} height={92} priority />
+            <div className={styles.partners}>
+              <Image className={styles.harvard} src="/images/brand/harvard-publishing.webp" alt="Harvard Business Publishing Education" width={112} height={70} priority />
+              <span className={`${styles.logoDivider} ${styles.partnerDivider}`} aria-hidden="true" />
+              <Image className={styles.aicte} src="/images/brand/aicte.webp" alt="AICTE approved" width={92} height={92} priority />
+            </div>
             <button
               ref={toggleRef}
               type="button"

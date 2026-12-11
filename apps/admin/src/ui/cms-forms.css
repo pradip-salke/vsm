@@ -827,6 +827,31 @@ button:disabled {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
+.cms-marquee-image {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cms-marquee-image .cms-compact-image-thumb {
+  max-width: 120px;
+  max-height: 48px;
+  object-fit: contain;
+}
+
+.cms-marquee-image-remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b91c1c;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cms-marquee-image-remove:disabled { cursor: not-allowed; opacity: 0.5; }
+
 .cms-marquee-row:hover {
   border-color: #cbd5e1;
   background: #f1f5f9;
@@ -1431,3 +1456,15 @@ textarea.cms-marquee-input {
 
 /* At a Glance (academics sidebar) is optional: no field there is required. */
 #section-glance .cms-required { display: none; }
+
+/* Faculty Slider list: Full-time / Visiting category */
+.cms-faculty-category { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.cms-faculty-category.is-full-time { background: #e6eaf6; color: #272e6d; }
+.cms-faculty-category.is-visiting { background: #dff3f8; color: #006a87; }
+
+/* Brochure Button Link: PDF upload card with a link box underneath */
+.cms-brochure-field { grid-column: 1 / -1; }
+.cms-brochure-field .cms-report-upload-card { align-items: center; }
+.cms-brochure-link { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cms-brochure-link > span { flex: none; color: #73849d; font-size: 12px; font-weight: 600; }
+.cms-brochure-link > input { flex: 1; min-width: 0; }

@@ -25,6 +25,9 @@
 .imageButton:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
 .image { height: 100%; aspect-ratio: auto; }
 .galleryImage { object-fit: contain; }
+/* Photo Gallery albums: a taller frame filled by the cover photo (the popup still shows each photo whole). */
+.photoGallery .galleryCardButton .imageButton { aspect-ratio: 4 / 3; }
+.photoGallery .galleryCardButton .galleryImage { object-fit: cover; object-position: center 30%; }
 .cardBody { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: clamp(1rem, 1rem + .5vw, 1.5rem); }
 .cardBody h3 { color: var(--color-heading); font-size: var(--font-size-h4); }
 .galleryTitle { margin: 0; }
@@ -131,3 +134,13 @@
 .speakerItem { display: flex; min-width: 0; }
 .speakerItem > .speaker { flex: 1; }
 .speakerStatic { cursor: default; }
+
+/* Shown on a video page until its first video is published. */
+.emptyState {
+  margin: 0;
+  padding: var(--space-8) var(--space-5);
+  border: 1px dashed rgb(39 46 109 / 25%);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted, #5b6078);
+  text-align: center;
+}

@@ -52,6 +52,8 @@
   height: auto;
   max-height: 100%;
   object-fit: contain;
+  /* Logos 20% larger; the scaled logo still fits inside the cell's padding. */
+  scale: 1.2;
 }
 
 .controls {

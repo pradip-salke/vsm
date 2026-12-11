@@ -7,7 +7,7 @@ import { withSeo } from '@/lib/seo';
 import { cmsString, getEventsPageContent } from '@/lib/cms-content';
 import { imageAlt } from '@/lib/alt';
 
-const metadata: Metadata = { title: 'Achievements | Valia School of Management', description: 'Achievements and recognition at Valia School of Management.', alternates: { canonical: '/events/achievements/' } };
+const metadata: Metadata = { title: { absolute: 'Achievements | Valia School of Management' }, description: 'Achievements and recognition at Valia School of Management.', alternates: { canonical: '/events/achievements/' } };
 export async function generateMetadata(): Promise<Metadata> { return withSeo('/events/achievements/', metadata); }
 
 export default async function AchievementsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {

@@ -68,7 +68,7 @@ const specialisationPageMenus: AdminMenuNode[] = academicsSpecialisationIndex.ma
   ],
 }));
 
-const academicDisclosureSlugs = ['anti-ragging-policy', 'committee', 'eoa-report'] as const;
+const academicDisclosureSlugs = ['eoa-report', 'committee', 'anti-ragging-policy'] as const;
 
 const aboutPageMenus: AdminMenuNode[] = aboutPageSlugs.filter((slug) => !academicDisclosureSlugs.includes(slug as typeof academicDisclosureSlugs[number])).map((slug) => {
   const { navTitle } = aboutPages[slug];
@@ -122,7 +122,7 @@ const placementsPageMenus = pageGroupMenus(
 const eventsPageMenus = pageGroupMenus(
   '/website/events',
   Object.fromEntries([...eventsPageSlugs].filter((slug) => slug !== 'gallery-2').sort((a, b) => {
-    const order = ['list-of-speakers', 'gallery', 'achievements', 'videos-of-speakers'];
+    const order = ['list-of-speakers', 'gallery', 'achievements', 'videos-of-speakers', 'student-bytes', 'vsm-warriors'];
     const rank = (slug: string) => { const index = order.indexOf(slug); return index === -1 ? order.length : index; };
     return rank(a) - rank(b);
   }).map((slug) => [slug, eventsPages[slug]])) as Record<string, { navTitle: string; masterLabels: Record<string, string> }>
@@ -166,17 +166,18 @@ export const adminMenu: AdminMenuGroup[] = [
               { label: 'AIMA PGDM CMS', path: '/website/academics/aima-pgdm', description: 'All in-page sections of the AIMA PGDM page.' },
             ],
           },
-          ...specialisationPageMenus,
+          { label: 'Specialisations', icon: 'pages', children: specialisationPageMenus },
           {
             label: 'Faculty',
             icon: 'pages',
             children: [
               { label: 'Page Banner', path: '/website/academics/faculty/hero', description: 'Banner slides for the Teaching Faculty page.' },
-              { label: 'Teaching Faculty CMS', path: '/website/academics/faculty', description: 'All in-page sections of the Teaching Faculty page.' },
+              { label: 'Full-time Faculty CMS', path: '/website/academics/faculty', description: 'Text of the Full-time Faculty page (also used on the Teaching Faculty page).' },
+              { label: 'Visiting Faculty CMS', path: '/website/academics/faculty/visiting', description: 'Banner, sidebar, intro and closing text of the Visiting Faculty page.' },
             ],
           },
           {
-            label: 'Mandatory Disclosure',
+            label: 'Committee & Awareness',
             icon: 'pages',
             children: academicDisclosureSlugs.map((slug) => {
               const { navTitle } = aboutPages[slug];
@@ -238,7 +239,8 @@ export const adminMenu: AdminMenuGroup[] = [
     ],
   },
   { id: 'masters', label: 'Slider Masters', icon: 'package', children: [
-    { label: 'Faculty Slider', path: '/masters/faculty', description: 'Faculty profiles.' },
+    { label: 'Full-time Faculty', path: '/masters/faculty', description: 'Full-time faculty profiles: Full-time Faculty page and the faculty carousels.' },
+    { label: 'Visiting Faculty', path: '/masters/faculty/visiting', description: 'Visiting faculty profiles: Visiting Faculty page and the faculty carousels.' },
     { label: 'Summer Internship', path: '/masters/internships' },
     { label: 'Student Testimonials', path: '/masters/testimonials' },
   ] },

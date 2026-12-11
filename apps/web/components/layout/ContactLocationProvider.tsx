@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation';
 import type { FooterContent } from '@vsmedu/contracts/footer';
 
 export const contactLocationLabels = {
-  andheri: 'Andheri',
-  borivali: 'Borivali',
-  ghatkopar: 'Ghatkopar',
+  andheri: 'Andheri – Campus',
+  borivali: 'Borivali – Branch Office',
+  ghatkopar: 'Ghatkopar – Branch Office',
 } as const;
 
 export type ContactLocationId = keyof typeof contactLocationLabels;

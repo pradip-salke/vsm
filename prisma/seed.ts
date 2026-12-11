@@ -21,7 +21,7 @@ async function main() {
   const permissionRows = await Promise.all(permissions.map((code) => prisma.permission.upsert({ where: { code }, update: {}, create: { code } })));
   for (const seed of roleSeeds) {
     const role = await prisma.role.upsert({ where: { code: seed.code }, update: { name: seed.name }, create: { code: seed.code, name: seed.name } });
-    await prisma.userRole.upsert({ where: { userId_roleId: { userId: admin.id, roleId: role.id } }, update: {}, create: { userId: admin.id, roleId: role.id } });
+    if (seed.code === 'super_admin') await prisma.userRole.upsert({ where: { userId_roleId: { userId: admin.id, roleId: role.id } }, update: {}, create: { userId: admin.id, roleId: role.id } });
     for (const code of seed.permissions) {
       const permission = permissionRows.find((item) => item.code === code)!;
       await prisma.rolePermission.upsert({ where: { roleId_permissionId: { roleId: role.id, permissionId: permission.id } }, update: {}, create: { roleId: role.id, permissionId: permission.id } });
